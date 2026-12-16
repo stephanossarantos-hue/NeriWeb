@@ -25,29 +25,31 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Inject NERIWEB_OWNER_PASS into index.html
+      - name: Inject owner passcode hash into index.html
         env:
           NERIWEB_OWNER_PASS: ${{ secrets.NERIWEB_OWNER_PASS }}
         run: |
           python3 - <<'EOF'
-          import os
+          import os, hashlib
           from pathlib import Path
 
-          passcode = os.environ.get("NERIWEB_OWNER_PASS", "")
+          passcode = os.environ.get("NERIWEB_OWNER_PASS", "").strip()
           if not passcode:
               raise SystemExit("ERROR: NERIWEB_OWNER_PASS secret is empty or missing.")
+
+          digest = hashlib.sha256(("neriweb:" + passcode).encode("utf-8")).hexdigest()
 
           target = Path("index.html")
           if not target.exists() and Path("index-v6.html").exists():
               target.write_text(Path("index-v6.html").read_text(encoding="utf-8"), encoding="utf-8")
 
           content = target.read_text(encoding="utf-8")
-          if "__NERIWEB_OWNER_PASS__" not in content:
-              raise SystemExit("ERROR: __NERIWEB_OWNER_PASS__ placeholder not found in index.html.")
+          placeholder = "__NERIWEB_OWNER_HASH__"
+          if placeholder not in content:
+              raise SystemExit("ERROR: " + placeholder + " placeholder not found in index.html.")
 
-          updated = content.replace("__NERIWEB_OWNER_PASS__", passcode)
-          target.write_text(updated, encoding="utf-8")
-          print("Injected NERIWEB_OWNER_PASS into", target)
+          target.write_text(content.replace(placeholder, digest, 1), encoding="utf-8")
+          print("Injected passcode hash into", target)
           EOF
 
       - name: Setup Pages
