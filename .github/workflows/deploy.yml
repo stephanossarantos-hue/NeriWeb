@@ -1,0 +1,60 @@
+name: Inject Owner Passcode and Deploy
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Inject NERIWEB_OWNER_PASS into index.html
+        env:
+          NERIWEB_OWNER_PASS: ${{ secrets.NERIWEB_OWNER_PASS }}
+        run: |
+          python3 - <<'EOF'
+          import os
+          from pathlib import Path
+
+          passcode = os.environ.get("NERIWEB_OWNER_PASS", "")
+          if not passcode:
+              raise SystemExit("ERROR: NERIWEB_OWNER_PASS secret is empty or missing.")
+
+          target = Path("index.html")
+          if not target.exists() and Path("index-v6.html").exists():
+              target.write_text(Path("index-v6.html").read_text(encoding="utf-8"), encoding="utf-8")
+
+          content = target.read_text(encoding="utf-8")
+          if "__NERIWEB_OWNER_PASS__" not in content:
+              raise SystemExit("ERROR: __NERIWEB_OWNER_PASS__ placeholder not found in index.html.")
+
+          updated = content.replace("__NERIWEB_OWNER_PASS__", passcode)
+          target.write_text(updated, encoding="utf-8")
+          print("Injected NERIWEB_OWNER_PASS into", target)
+          EOF
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "."
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
