@@ -1,0 +1,2084 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NeriWeb — Mobile Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,700;1,400&family=Montserrat:wght@500;600;700&family=Playfair+Display:wght@600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-app: #eef1f5;
+      --surface-white: #ffffff;
+      --surface-frosted: rgba(255, 255, 255, 0.78);
+      --surface-frosted-strong: rgba(255, 255, 255, 0.92);
+      --border-hairline: rgba(15, 23, 42, 0.08);
+      --border-subtle: rgba(15, 23, 42, 0.14);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #94a3b8;
+      --accent: #0f172a;
+      --accent-soft: rgba(15, 23, 42, 0.06);
+      --danger: #dc2626;
+      --snap-line: #2563eb;
+      --mobile-w: 430px;
+      --header-h: 56px;
+      --radius-pill: 999px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-frame: 0 24px 60px rgba(15, 23, 42, 0.14), 0 0 0 1px rgba(15, 23, 42, 0.07);
+      --shadow-dock: 0 12px 32px rgba(15, 23, 42, 0.14), 0 2px 8px rgba(15, 23, 42, 0.06);
+      --shadow-float: 0 10px 26px rgba(15, 23, 42, 0.16), 0 2px 6px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg-app);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow: hidden;
+    }
+
+    .app-shell {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      background: var(--bg-app);
+    }
+
+    .mobile-viewport {
+      position: relative;
+      width: 100%;
+      max-width: var(--mobile-w);
+      height: 100%;
+      background: var(--surface-white);
+      box-shadow: var(--shadow-frame);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Top Bar */
+    .topbar {
+      position: relative;
+      z-index: 40;
+      height: var(--header-h);
+      min-height: var(--header-h);
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-frosted);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: var(--text-primary);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: -0.03em;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-weight: 700;
+      font-size: 15.5px;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+    }
+
+    .status-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-soft);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-hairline);
+      white-space: nowrap;
+    }
+
+    .status-pill.editing {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border-color: rgba(37, 99, 235, 0.22);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      height: 34px;
+      min-width: 34px;
+      padding: 0 9px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .icon-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .icon-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .icon-btn.active {
+      background: var(--text-primary);
+      color: #ffffff;
+      border-color: var(--text-primary);
+    }
+
+    .save-btn {
+      height: 34px;
+      padding: 0 13px;
+      border-radius: var(--radius-pill);
+      border: none;
+      background: #16a34a;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.24);
+    }
+
+    .save-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* 3-Line Menu Dropdown */
+    .menu-popover {
+      position: absolute;
+      top: calc(var(--header-h) + 8px);
+      right: 12px;
+      z-index: 60;
+      width: 230px;
+      background: var(--surface-frosted-strong);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-float);
+      padding: 6px;
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .menu-popover.open {
+      display: flex;
+    }
+
+    .menu-item {
+      width: 100%;
+      padding: 10px 12px;
+      border: none;
+      background: transparent;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .menu-item:hover {
+      background: var(--accent-soft);
+    }
+
+    .menu-item .sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Scrollable Camera Stage */
+    .camera-scroll {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y pinch-zoom;
+      background: var(--surface-white);
+    }
+
+    .canvas-surface {
+      position: relative;
+      width: 100%;
+      min-height: 100%;
+      background: var(--surface-white);
+      transition: background-image 0.15s ease;
+    }
+
+    .canvas-surface.grid-on {
+      background-image: radial-gradient(rgba(15, 23, 42, 0.14) 1px, transparent 1px);
+      background-size: 18px 18px;
+    }
+
+    .canvas-surface.dragging-element {
+      touch-action: none;
+    }
+
+    /* Snap Guides */
+    .snap-guide-v {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: var(--snap-line);
+      z-index: 45;
+      pointer-events: none;
+      display: none;
+    }
+
+    .snap-guide-h {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: var(--snap-line);
+      z-index: 45;
+      pointer-events: none;
+      display: none;
+    }
+
+    /* Dimension & Easy Position HUD */
+    .dim-hud {
+      position: fixed;
+      top: calc(var(--header-h) + 10px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.88);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      pointer-events: none;
+      display: none;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.22);
+      white-space: nowrap;
+    }
+
+    .dim-hud.visible {
+      display: block;
+    }
+
+    /* Elements */
+    .canvas-el {
+      position: absolute;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: pan-y;
+    }
+
+    .canvas-el.editable {
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .canvas-el.editable:active {
+      cursor: grabbing;
+    }
+
+    .canvas-el.editable.selected {
+      outline: 2px solid var(--snap-line);
+      outline-offset: 1px;
+    }
+
+    .el-inner {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .el-text-content {
+      width: 100%;
+      height: 100%;
+      outline: none;
+      word-break: break-word;
+      white-space: pre-wrap;
+    }
+
+    .el-text-content[contenteditable="true"] {
+      cursor: text;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .el-media {
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+    }
+
+    .el-video {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+      background: #090d16;
+    }
+
+    .canvas-el.editable .el-video {
+      pointer-events: none;
+    }
+
+    .el-button-link {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      font-weight: 600;
+      padding: 0 14px;
+      text-align: center;
+    }
+
+    .el-divider-line {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+    }
+
+    .el-divider-bar {
+      width: 100%;
+      border-radius: 999px;
+    }
+
+    /* 8-Point Resize Handles */
+    .resize-handle {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      background: #ffffff;
+      border: 2px solid var(--snap-line);
+      border-radius: 50%;
+      z-index: 30;
+      display: none;
+      touch-action: none;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.2);
+    }
+
+    .canvas-el.editable.selected .resize-handle {
+      display: block;
+    }
+
+    .rh-nw { top: -6px; left: -6px; cursor: nwse-resize; }
+    .rh-n  { top: -6px; left: 50%; transform: translateX(-50%); cursor: ns-resize; }
+    .rh-ne { top: -6px; right: -6px; cursor: nesw-resize; }
+    .rh-e  { top: 50%; right: -6px; transform: translateY(-50%); cursor: ew-resize; }
+    .rh-se { bottom: -6px; right: -6px; cursor: nwse-resize; }
+    .rh-s  { bottom: -6px; left: 50%; transform: translateX(-50%); cursor: ns-resize; }
+    .rh-sw { bottom: -6px; left: -6px; cursor: nesw-resize; }
+    .rh-w  { top: 50%; left: -6px; transform: translateY(-50%); cursor: ew-resize; }
+
+    /* Floating "Tap to Edit" Pill in White Blanket View */
+    .tap-to-edit-wrap {
+      position: sticky;
+      bottom: 24px;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 35;
+      padding-top: 12px;
+    }
+
+    .tap-to-edit-btn {
+      pointer-events: auto;
+      height: 44px;
+      padding: 0 22px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-frosted-strong);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: var(--shadow-float);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.14s ease, background 0.15s ease;
+    }
+
+    .tap-to-edit-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Contextual Inspector & Easy Position/Size Bar */
+    .inspector-bar {
+      position: relative;
+      z-index: 42;
+      width: 100%;
+      padding: 8px 12px;
+      background: var(--surface-frosted-strong);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border-top: 1px solid var(--border-hairline);
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .inspector-bar.visible {
+      display: flex;
+    }
+
+    .inspector-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+
+    .inspector-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .inspector-group-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      white-space: nowrap;
+      margin-right: 2px;
+    }
+
+    .insp-chip {
+      height: 28px;
+      padding: 0 9px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background: #ffffff;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .insp-chip:active {
+      transform: scale(0.96);
+    }
+
+    .insp-chip.danger {
+      color: var(--danger);
+      border-color: rgba(220, 38, 38, 0.22);
+      background: #fef2f2;
+    }
+
+    .insp-number {
+      width: 54px;
+      height: 28px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: #ffffff;
+      color: var(--text-primary);
+      font-family: 'Roboto Mono', monospace;
+      font-size: 11.5px;
+      padding: 0 6px;
+      text-align: center;
+    }
+
+    .insp-select {
+      height: 28px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: #ffffff;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 11.5px;
+      padding: 0 6px;
+    }
+
+    .insp-color {
+      width: 28px;
+      height: 28px;
+      padding: 1px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: #ffffff;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Centered Frosted Creation Dock */
+    .creation-dock-wrap {
+      position: relative;
+      z-index: 43;
+      width: 100%;
+      padding: 8px 12px 12px;
+      background: var(--surface-frosted);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border-top: 1px solid var(--border-hairline);
+      display: none;
+      justify-content: center;
+    }
+
+    .creation-dock-wrap.visible {
+      display: flex;
+    }
+
+    .creation-dock {
+      width: 100%;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 2px 4px;
+      -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%);
+      mask-image: linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%);
+    }
+
+    .creation-dock::-webkit-scrollbar {
+      display: none;
+    }
+
+    .dock-item {
+      min-width: 64px;
+      height: 54px;
+      padding: 0 10px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--text-primary);
+      font-family: inherit;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .dock-item:active {
+      transform: scale(0.95);
+      background: var(--accent-soft);
+    }
+
+    .dock-icon {
+      font-size: 16px;
+      line-height: 1;
+    }
+
+    .dock-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    /* Owner Login Modal (Opened from 3-Line Menu) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(15, 23, 42, 0.32);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 360px;
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-float);
+      padding: 22px;
+    }
+
+    .modal-title {
+      margin: 0 0 6px;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .modal-desc {
+      margin: 0 0 16px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .text-input {
+      width: 100%;
+      height: 42px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      padding: 0 42px 0 12px;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text-primary);
+      background: #f8fafc;
+    }
+
+    .text-input:focus {
+      outline: 2px solid var(--snap-line);
+      outline-offset: -1px;
+      background: #ffffff;
+    }
+
+    .eye-btn {
+      position: absolute;
+      right: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+
+    .modal-error {
+      color: var(--danger);
+      font-size: 12px;
+      font-weight: 500;
+      margin: -4px 0 12px;
+      min-height: 16px;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .primary-btn {
+      width: 100%;
+      height: 42px;
+      border-radius: var(--radius-pill);
+      border: none;
+      background: var(--text-primary);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .secondary-btn {
+      width: 100%;
+      height: 40px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-subtle);
+      background: #ffffff;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 90;
+      background: rgba(15, 23, 42, 0.9);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <!-- GitHub Actions / Secrets hook:
+       During CI build, __NERIWEB_OWNER_PASS__ can be injected from repository/environment secrets.
+       If uninjected during local/preview testing, falls back to "steve123". -->
+  <script id="neriweb-secret-config" type="application/json">
+    {
+      "ownerPasscode": "__NERIWEB_OWNER_PASS__",
+      "fallbackPasscode": "steve123"
+    }
+  </script>
+
+  <!-- Optional Shared Cloud Sync Config:
+       To make "Save" sync across ALL devices and browsers for every visitor,
+       set "endpoint" and "apiKey" (e.g., a JSON storage / KV / serverless endpoint that supports GET & PUT/POST).
+       Leave blank to use local browser storage (localStorage + IndexedDB). -->
+  <script id="neriweb-cloud-config" type="application/json">
+    {
+      "endpoint": "",
+      "apiKey": ""
+    }
+  </script>
+
+  <!-- Baked-in default published layout:
+       You can also paste exported layout JSON here from the ☰ menu so everyone who loads index.html
+       sees your published layout even on a fresh browser. -->
+  <script id="neriweb-default-layout" type="application/json">
+    {
+      "canvasHeight": 960,
+      "elements": []
+    }
+  </script>
+
+  <div class="app-shell">
+    <div class="mobile-viewport" id="mobileViewport">
+      <!-- Top Header -->
+      <header class="topbar">
+        <div class="brand-group">
+          <div class="brand-logo" aria-hidden="true">N</div>
+          <span class="brand-name">NeriWeb</span>
+          <span class="status-pill" id="statusPill">Published</span>
+        </div>
+
+        <div class="topbar-actions" id="topbarActions">
+          <!-- Populated dynamically based on mode -->
+        </div>
+      </header>
+
+      <!-- 3-Line Menu -->
+      <nav class="menu-popover" id="menuPopover" aria-label="Site Menu">
+        <button class="menu-item" id="menuOwnerBtn" type="button">
+          <span>Owner Login</span>
+          <span class="sub" id="menuOwnerSub">Unlock</span>
+        </button>
+        <button class="menu-item" id="menuVisitorBtn" type="button">
+          <span>Visitor View</span>
+          <span class="sub">Read-only</span>
+        </button>
+        <button class="menu-item" id="menuExportJsonBtn" type="button">
+          <span>Copy Layout JSON</span>
+          <span class="sub">For all users</span>
+        </button>
+      </nav>
+
+      <!-- Live Dimension & Position HUD -->
+      <div class="dim-hud" id="dimHud">X: 0 · Y: 0 · W: 0 · H: 0</div>
+
+      <!-- Scrollable Camera Stage -->
+      <main class="camera-scroll" id="cameraScroll">
+        <div class="canvas-surface" id="canvasSurface">
+          <div class="snap-guide-v" id="snapGuideV"></div>
+          <div class="snap-guide-h" id="snapGuideH"></div>
+          <div id="elementsLayer"></div>
+        </div>
+
+        <!-- Floating "Tap to Edit" in Owner White-Blanket Mode -->
+        <div class="tap-to-edit-wrap" id="tapToEditWrap" style="display: none;">
+          <button class="tap-to-edit-btn" id="tapToEditBtn" type="button">
+            <span>Tap to Edit</span>
+          </button>
+        </div>
+      </main>
+
+      <!-- Contextual Inspector + Easy Position & Size Controls -->
+      <section class="inspector-bar" id="inspectorBar" aria-label="Element Inspector">
+        <!-- Row 1: Easy Position & Size -->
+        <div class="inspector-row" id="posSizeRow">
+          <span class="inspector-group-label">Pos &amp; Size</span>
+          <button class="insp-chip" data-align="left" title="Align Left">Left</button>
+          <button class="insp-chip" data-align="center-h" title="Center Horizontally">Center X</button>
+          <button class="insp-chip" data-align="right" title="Align Right">Right</button>
+          <button class="insp-chip" data-align="center-v" title="Center in View">Center Y</button>
+          <button class="insp-chip" data-nudge="0,-10" title="Move Up 10px">↑ 10</button>
+          <button class="insp-chip" data-nudge="0,10" title="Move Down 10px">↓ 10</button>
+          <button class="insp-chip" data-nudge="-10,0" title="Move Left 10px">← 10</button>
+          <button class="insp-chip" data-nudge="10,0" title="Move Right 10px">→ 10</button>
+          <label class="inspector-group-label">W</label>
+          <input class="insp-number" id="propW" type="number" min="24" max="2000" step="1" />
+          <label class="inspector-group-label">H</label>
+          <input class="insp-number" id="propH" type="number" min="16" max="4000" step="1" />
+          <button class="insp-chip" id="scaleDownBtn" title="Shrink 10%">-10%</button>
+          <button class="insp-chip" id="scaleUpBtn" title="Grow 10%">+10%</button>
+        </div>
+
+        <!-- Row 2: Type-specific styling & actions -->
+        <div class="inspector-row" id="styleRow"></div>
+      </section>
+
+      <!-- Horizontal Frosted Creation Dock -->
+      <div class="creation-dock-wrap" id="creationDockWrap">
+        <div class="creation-dock" id="creationDock">
+          <button class="dock-item" data-add="text" type="button">
+            <span class="dock-icon">T</span>
+            <span class="dock-label">Text</span>
+          </button>
+          <button class="dock-item" data-add="heading" type="button">
+            <span class="dock-icon">H1</span>
+            <span class="dock-label">Heading</span>
+          </button>
+          <button class="dock-item" data-add="image" type="button">
+            <span class="dock-icon">🖼️</span>
+            <span class="dock-label">Image</span>
+          </button>
+          <button class="dock-item" data-add="video" type="button">
+            <span class="dock-icon">🎬</span>
+            <span class="dock-label">Video</span>
+          </button>
+          <button class="dock-item" data-add="sticky" type="button">
+            <span class="dock-icon">📝</span>
+            <span class="dock-label">Sticky</span>
+          </button>
+          <button class="dock-item" data-add="card" type="button">
+            <span class="dock-icon">▢</span>
+            <span class="dock-label">Card</span>
+          </button>
+          <button class="dock-item" data-add="button" type="button">
+            <span class="dock-icon">🔘</span>
+            <span class="dock-label">Button</span>
+          </button>
+          <button class="dock-item" data-add="divider" type="button">
+            <span class="dock-icon">―</span>
+            <span class="dock-label">Divider</span>
+          </button>
+          <button class="dock-item" data-add="height" type="button">
+            <span class="dock-icon">↕</span>
+            <span class="dock-label">+ Height</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Owner Login Modal -->
+  <div class="modal-backdrop" id="ownerModal" role="dialog" aria-modal="true" aria-labelledby="ownerModalTitle">
+    <div class="modal-card">
+      <h2 class="modal-title" id="ownerModalTitle">Owner Login</h2>
+      <p class="modal-desc">Enter your owner passcode to unlock NeriWeb editing.</p>
+      <form id="ownerLoginForm">
+        <div class="input-wrap">
+          <input class="text-input" id="passcodeInput" type="password" placeholder="Owner passcode" autocomplete="current-password" required />
+          <button class="eye-btn" id="togglePassEye" type="button">Show</button>
+        </div>
+        <div class="modal-error" id="loginError"></div>
+        <div class="modal-actions">
+          <button class="primary-btn" type="submit">Unlock Owner Mode</button>
+          <button class="secondary-btn" id="notOwnerBtn" type="button">I'm not the owner</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Hidden File Pickers -->
+  <input id="imageFileInput" type="file" accept="image/*" style="display:none" />
+  <input id="videoFileInput" type="file" accept="video/mp4,video/webm,video/ogg,video/quicktime,video/*" style="display:none" />
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY_PUBLISHED = 'neriweb_published_v1';
+      const STORAGE_KEY_DRAFT = 'neriweb_draft_v1';
+      const STORAGE_KEY_OWNER_SESSION = 'neriweb_owner_session_v1';
+      const DB_NAME = 'NeriWebMediaDB';
+      const DB_STORE = 'blobs';
+
+      const secretEl = document.getElementById('neriweb-secret-config');
+      let secretCfg = { ownerPasscode: '__NERIWEB_OWNER_PASS__', fallbackPasscode: 'steve123' };
+      try {
+        if (secretEl && secretEl.textContent) {
+          secretCfg = Object.assign(secretCfg, JSON.parse(secretEl.textContent));
+        }
+      } catch (_) {}
+
+      const ACTIVE_PASSCODE =
+        secretCfg.ownerPasscode && !secretCfg.ownerPasscode.startsWith('__NERIWEB_')
+          ? secretCfg.ownerPasscode
+          : secretCfg.fallbackPasscode;
+
+      const cloudEl = document.getElementById('neriweb-cloud-config');
+      let cloudCfg = { endpoint: '', apiKey: '' };
+      try {
+        if (cloudEl && cloudEl.textContent) {
+          cloudCfg = Object.assign(cloudCfg, JSON.parse(cloudEl.textContent));
+        }
+      } catch (_) {}
+
+      const defaultLayoutEl = document.getElementById('neriweb-default-layout');
+      let bakedDefaultDoc = { canvasHeight: 960, elements: [] };
+      try {
+        if (defaultLayoutEl && defaultLayoutEl.textContent) {
+          const parsedDefault = JSON.parse(defaultLayoutEl.textContent);
+          if (parsedDefault && Array.isArray(parsedDefault.elements)) {
+            bakedDefaultDoc = {
+              canvasHeight: typeof parsedDefault.canvasHeight === 'number' ? parsedDefault.canvasHeight : 960,
+              elements: parsedDefault.elements
+            };
+          }
+        }
+      } catch (_) {}
+
+      // IndexedDB for local videos/images so large files persist cleanly
+      function openMediaDB() {
+        return new Promise((resolve, reject) => {
+          const req = indexedDB.open(DB_NAME, 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(DB_STORE)) {
+              db.createObjectStore(DB_STORE);
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function saveMediaBlob(id, blob) {
+        const db = await openMediaDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(DB_STORE, 'readwrite');
+          tx.objectStore(DB_STORE).put(blob, id);
+          tx.oncomplete = () => resolve(id);
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      async function getMediaBlob(id) {
+        const db = await openMediaDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(DB_STORE, 'readonly');
+          const req = tx.objectStore(DB_STORE).get(id);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      const blobUrlCache = new Map();
+      async function resolveMediaUrl(el) {
+        if (el.mediaId) {
+          if (blobUrlCache.has(el.mediaId)) return blobUrlCache.get(el.mediaId);
+          const blob = await getMediaBlob(el.mediaId);
+          if (blob) {
+            const url = URL.createObjectURL(blob);
+            blobUrlCache.set(el.mediaId, url);
+            return url;
+          }
+        }
+        return el.src || '';
+      }
+
+      const defaultDoc = () => ({
+        canvasHeight: bakedDefaultDoc.canvasHeight || 960,
+        elements: Array.isArray(bakedDefaultDoc.elements)
+          ? JSON.parse(JSON.stringify(bakedDefaultDoc.elements))
+          : []
+      });
+
+      function normalizeDoc(parsed) {
+        if (!parsed || typeof parsed !== 'object') return defaultDoc();
+        const docObj = parsed.doc && typeof parsed.doc === 'object' ? parsed.doc : parsed;
+        return {
+          canvasHeight: typeof docObj.canvasHeight === 'number' ? docObj.canvasHeight : 960,
+          elements: Array.isArray(docObj.elements) ? docObj.elements : []
+        };
+      }
+
+      function loadDoc(key) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) return defaultDoc();
+          return normalizeDoc(JSON.parse(raw));
+        } catch (_) {
+          return defaultDoc();
+        }
+      }
+
+      async function fetchSharedPublishedDoc() {
+        if (!cloudCfg.endpoint) return null;
+        try {
+          const headers = { Accept: 'application/json' };
+          if (cloudCfg.apiKey) headers['Authorization'] = `Bearer ${cloudCfg.apiKey}`;
+          const res = await fetch(cloudCfg.endpoint, { method: 'GET', headers, cache: 'no-store' });
+          if (!res.ok) return null;
+          const data = await res.json();
+          return normalizeDoc(data);
+        } catch (_) {
+          return null;
+        }
+      }
+
+      async function pushSharedPublishedDoc(docToSave) {
+        if (!cloudCfg.endpoint) return false;
+        try {
+          const headers = { 'Content-Type': 'application/json' };
+          if (cloudCfg.apiKey) headers['Authorization'] = `Bearer ${cloudCfg.apiKey}`;
+          const res = await fetch(cloudCfg.endpoint, {
+            method: 'PUT',
+            headers,
+            body: JSON.stringify(docToSave)
+          });
+          return res.ok;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      // Modes: 'visitor' | 'owner_blanket' | 'owner_edit'
+      let isOwner = sessionStorage.getItem(STORAGE_KEY_OWNER_SESSION) === '1';
+      let mode = isOwner ? 'owner_blanket' : 'visitor';
+      let publishedDoc = loadDoc(STORAGE_KEY_PUBLISHED);
+      let draftDoc = JSON.parse(JSON.stringify(publishedDoc));
+      let selectedId = null;
+      let showGrid = false;
+      let undoStack = [];
+      let redoStack = [];
+
+      // DOM refs
+      const mobileViewport = document.getElementById('mobileViewport');
+      const statusPill = document.getElementById('statusPill');
+      const topbarActions = document.getElementById('topbarActions');
+      const menuPopover = document.getElementById('menuPopover');
+      const menuOwnerBtn = document.getElementById('menuOwnerBtn');
+      const menuOwnerSub = document.getElementById('menuOwnerSub');
+      const menuVisitorBtn = document.getElementById('menuVisitorBtn');
+      const menuExportJsonBtn = document.getElementById('menuExportJsonBtn');
+      const cameraScroll = document.getElementById('cameraScroll');
+      const canvasSurface = document.getElementById('canvasSurface');
+      const elementsLayer = document.getElementById('elementsLayer');
+      const snapGuideV = document.getElementById('snapGuideV');
+      const snapGuideH = document.getElementById('snapGuideH');
+      const dimHud = document.getElementById('dimHud');
+      const tapToEditWrap = document.getElementById('tapToEditWrap');
+      const tapToEditBtn = document.getElementById('tapToEditBtn');
+      const inspectorBar = document.getElementById('inspectorBar');
+      const styleRow = document.getElementById('styleRow');
+      const propW = document.getElementById('propW');
+      const propH = document.getElementById('propH');
+      const creationDockWrap = document.getElementById('creationDockWrap');
+      const ownerModal = document.getElementById('ownerModal');
+      const ownerLoginForm = document.getElementById('ownerLoginForm');
+      const passcodeInput = document.getElementById('passcodeInput');
+      const togglePassEye = document.getElementById('togglePassEye');
+      const loginError = document.getElementById('loginError');
+      const notOwnerBtn = document.getElementById('notOwnerBtn');
+      const imageFileInput = document.getElementById('imageFileInput');
+      const videoFileInput = document.getElementById('videoFileInput');
+      const toastEl = document.getElementById('toast');
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toastEl.classList.remove('show'), 1800);
+      }
+
+      function activeDoc() {
+        return mode === 'owner_edit' ? draftDoc : publishedDoc;
+      }
+
+      function pushUndoSnapshot() {
+        undoStack.push(JSON.stringify(draftDoc));
+        if (undoStack.length > 40) undoStack.shift();
+        redoStack = [];
+        updateTopbar();
+      }
+
+      function undo() {
+        if (mode !== 'owner_edit' || undoStack.length === 0) return;
+        redoStack.push(JSON.stringify(draftDoc));
+        draftDoc = JSON.parse(undoStack.pop());
+        if (!draftDoc.elements.some((e) => e.id === selectedId)) selectedId = null;
+        ensureCanvasFitsContent();
+        renderAll();
+      }
+
+      function redo() {
+        if (mode !== 'owner_edit' || redoStack.length === 0) return;
+        undoStack.push(JSON.stringify(draftDoc));
+        draftDoc = JSON.parse(redoStack.pop());
+        if (!draftDoc.elements.some((e) => e.id === selectedId)) selectedId = null;
+        ensureCanvasFitsContent();
+        renderAll();
+      }
+
+      function ensureCanvasFitsContent() {
+        const doc = activeDoc();
+        let maxBottom = 960;
+        for (const el of doc.elements) {
+          const b = (el.y || 0) + (el.h || 0) + 140;
+          if (b > maxBottom) maxBottom = b;
+        }
+        if (maxBottom > doc.canvasHeight) {
+          doc.canvasHeight = Math.ceil(maxBottom);
+        }
+      }
+
+      // Re-anchor elements with isCentered so desktop & mobile viewports keep centered items centered
+      function syncCenteredElementsForViewport() {
+        const doc = activeDoc();
+        const cw = canvasSurface.clientWidth || mobileViewport.clientWidth || 390;
+        for (const el of doc.elements) {
+          if (el.isCentered) {
+            el.x = Math.max(0, Math.round((cw - el.w) / 2));
+          }
+        }
+      }
+
+      function updateTopbar() {
+        if (mode === 'visitor') {
+          statusPill.textContent = 'Published';
+          statusPill.classList.remove('editing');
+          topbarActions.innerHTML = `
+            <button class="icon-btn" id="menuToggleBtn" type="button" aria-label="Menu">☰</button>
+          `;
+        } else if (mode === 'owner_blanket') {
+          statusPill.textContent = 'Owner';
+          statusPill.classList.remove('editing');
+          topbarActions.innerHTML = `
+            <button class="icon-btn" id="menuToggleBtn" type="button" aria-label="Menu">☰</button>
+          `;
+        } else if (mode === 'owner_edit') {
+          statusPill.textContent = 'Editing';
+          statusPill.classList.add('editing');
+          topbarActions.innerHTML = `
+            <button class="icon-btn" id="undoBtn" type="button" title="Undo" ${undoStack.length ? '' : 'disabled'}>↶</button>
+            <button class="icon-btn" id="redoBtn" type="button" title="Redo" ${redoStack.length ? '' : 'disabled'}>↷</button>
+            <button class="icon-btn ${showGrid ? 'active' : ''}" id="gridBtn" type="button" title="Grid">#</button>
+            <button class="save-btn" id="savePublishBtn" type="button">Save</button>
+            <button class="icon-btn" id="menuToggleBtn" type="button" aria-label="Menu">☰</button>
+          `;
+        }
+
+        const menuToggleBtn = document.getElementById('menuToggleBtn');
+        if (menuToggleBtn) {
+          menuToggleBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            menuPopover.classList.toggle('open');
+          });
+        }
+        const undoBtn = document.getElementById('undoBtn');
+        if (undoBtn) undoBtn.addEventListener('click', undo);
+        const redoBtn = document.getElementById('redoBtn');
+        if (redoBtn) redoBtn.addEventListener('click', redo);
+        const gridBtn = document.getElementById('gridBtn');
+        if (gridBtn) {
+          gridBtn.addEventListener('click', () => {
+            showGrid = !showGrid;
+            renderAll();
+          });
+        }
+        const savePublishBtn = document.getElementById('savePublishBtn');
+        if (savePublishBtn) {
+          savePublishBtn.addEventListener('click', saveAndExitEdit);
+        }
+
+        menuOwnerSub.textContent = isOwner ? 'Owner active' : 'Passcode';
+      }
+
+      async function saveAndExitEdit() {
+        syncCenteredElementsForViewport();
+        const snapshot = JSON.parse(JSON.stringify(draftDoc));
+        publishedDoc = snapshot;
+        localStorage.setItem(STORAGE_KEY_PUBLISHED, JSON.stringify(snapshot));
+        localStorage.setItem(STORAGE_KEY_DRAFT, JSON.stringify(snapshot));
+        selectedId = null;
+        mode = 'owner_blanket';
+        renderAll();
+
+        if (cloudCfg.endpoint) {
+          const synced = await pushSharedPublishedDoc(snapshot);
+          showToast(synced ? 'Saved & synced for everyone' : 'Saved locally (cloud sync retry)');
+        } else {
+          showToast('Saved for this browser');
+        }
+      }
+
+      menuExportJsonBtn.addEventListener('click', async () => {
+        menuPopover.classList.remove('open');
+        const payload = JSON.stringify(activeDoc(), null, 2);
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(payload);
+            showToast('Layout JSON copied');
+            return;
+          }
+        } catch (_) {}
+        prompt('Copy this layout JSON into neriweb-default-layout:', payload);
+      });
+
+      function enterEditMode() {
+        if (!isOwner) {
+          openOwnerModal();
+          return;
+        }
+        draftDoc = JSON.parse(JSON.stringify(publishedDoc));
+        undoStack = [];
+        redoStack = [];
+        selectedId = null;
+        mode = 'owner_edit';
+        renderAll();
+      }
+
+      function switchToVisitor() {
+        isOwner = false;
+        sessionStorage.removeItem(STORAGE_KEY_OWNER_SESSION);
+        selectedId = null;
+        mode = 'visitor';
+        menuPopover.classList.remove('open');
+        renderAll();
+        showToast('Visitor view');
+      }
+
+      function openOwnerModal() {
+        menuPopover.classList.remove('open');
+        loginError.textContent = '';
+        passcodeInput.value = '';
+        ownerModal.classList.add('open');
+        setTimeout(() => passcodeInput.focus(), 60);
+      }
+
+      function closeOwnerModal() {
+        ownerModal.classList.remove('open');
+      }
+
+      ownerLoginForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const val = passcodeInput.value.trim();
+        if (val === ACTIVE_PASSCODE) {
+          isOwner = true;
+          sessionStorage.setItem(STORAGE_KEY_OWNER_SESSION, '1');
+          closeOwnerModal();
+          mode = 'owner_blanket';
+          selectedId = null;
+          renderAll();
+          showToast('Welcome, Owner');
+        } else {
+          loginError.textContent = 'Incorrect passcode.';
+        }
+      });
+
+      notOwnerBtn.addEventListener('click', () => {
+        closeOwnerModal();
+        switchToVisitor();
+      });
+
+      togglePassEye.addEventListener('click', () => {
+        const isPw = passcodeInput.type === 'password';
+        passcodeInput.type = isPw ? 'text' : 'password';
+        togglePassEye.textContent = isPw ? 'Hide' : 'Show';
+      });
+
+      menuOwnerBtn.addEventListener('click', () => {
+        if (isOwner) {
+          menuPopover.classList.remove('open');
+          if (mode === 'owner_blanket') enterEditMode();
+          else showToast('Already signed in as Owner');
+        } else {
+          openOwnerModal();
+        }
+      });
+
+      menuVisitorBtn.addEventListener('click', switchToVisitor);
+      tapToEditBtn.addEventListener('click', enterEditMode);
+
+      document.addEventListener('click', (e) => {
+        if (!menuPopover.contains(e.target) && !e.target.closest('#menuToggleBtn')) {
+          menuPopover.classList.remove('open');
+        }
+      });
+
+      // Creation Dock Actions
+      function createElementBase(type, overrides) {
+        const cw = canvasSurface.clientWidth || 390;
+        const scrollTop = cameraScroll.scrollTop || 0;
+        const w = overrides.w || 220;
+        const h = overrides.h || 64;
+        const x = overrides.x !== undefined ? overrides.x : Math.max(16, Math.round((cw - w) / 2));
+        const y = overrides.y !== undefined ? overrides.y : Math.round(scrollTop + 90);
+        return Object.assign(
+          {
+            id: 'el_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
+            type,
+            x,
+            y,
+            w,
+            h,
+            isCentered: overrides.isCentered !== undefined ? overrides.isCentered : true,
+            fontFamily: 'Inter',
+            fontSize: 16,
+            fontWeight: '400',
+            fontStyle: 'normal',
+            textAlign: 'left',
+            color: '#0f172a',
+            bgColor: 'transparent',
+            borderRadius: 12,
+            borderColor: 'transparent',
+            borderWidth: 0,
+            text: '',
+            src: '',
+            mediaId: '',
+            objectFit: 'cover',
+            loop: true,
+            muted: true,
+            href: '#',
+            thickness: 2
+          },
+          overrides
+        );
+      }
+
+      async function handleAddDockItem(kind) {
+        if (mode !== 'owner_edit') return;
+        if (kind === 'image') {
+          imageFileInput.value = '';
+          imageFileInput.click();
+          return;
+        }
+        if (kind === 'video') {
+          videoFileInput.value = '';
+          videoFileInput.click();
+          return;
+        }
+        if (kind === 'height') {
+          pushUndoSnapshot();
+          draftDoc.canvasHeight += 420;
+          renderAll();
+          showToast('Added +420px vertical space');
+          return;
+        }
+
+        pushUndoSnapshot();
+        let el = null;
+        if (kind === 'text') {
+          el = createElementBase('text', { text: 'Tap to edit text...', w: 240, h: 52, fontSize: 16 });
+        } else if (kind === 'heading') {
+          el = createElementBase('heading', {
+            text: 'Heading',
+            w: 280,
+            h: 58,
+            fontSize: 28,
+            fontWeight: '700',
+            textAlign: 'center'
+          });
+        } else if (kind === 'sticky') {
+          el = createElementBase('sticky', {
+            text: 'Note...',
+            w: 190,
+            h: 150,
+            fontSize: 15,
+            fontFamily: 'Caveat',
+            bgColor: '#fef9c3',
+            borderRadius: 14,
+            borderColor: 'rgba(15,23,42,0.08)',
+            borderWidth: 1
+          });
+        } else if (kind === 'card') {
+          el = createElementBase('card', {
+            w: 280,
+            h: 150,
+            bgColor: '#f8fafc',
+            borderRadius: 18,
+            borderColor: 'rgba(15,23,42,0.12)',
+            borderWidth: 1
+          });
+        } else if (kind === 'button') {
+          el = createElementBase('button', {
+            text: 'Open Link',
+            href: 'https://example.com',
+            w: 170,
+            h: 46,
+            fontSize: 14,
+            fontWeight: '600',
+            color: '#ffffff',
+            bgColor: '#0f172a',
+            borderRadius: 999
+          });
+        } else if (kind === 'divider') {
+          const cw = canvasSurface.clientWidth || 390;
+          el = createElementBase('divider', {
+            w: Math.min(300, cw - 48),
+            h: 20,
+            color: '#cbd5e1',
+            thickness: 2
+          });
+        }
+
+        if (el) {
+          draftDoc.elements.push(el);
+          selectedId = el.id;
+          ensureCanvasFitsContent();
+          renderAll();
+        }
+      }
+
+      imageFileInput.addEventListener('change', async () => {
+        const file = imageFileInput.files && imageFileInput.files[0];
+        if (!file || mode !== 'owner_edit') return;
+        const mediaId = 'img_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+        await saveMediaBlob(mediaId, file);
+        const url = URL.createObjectURL(file);
+        blobUrlCache.set(mediaId, url);
+
+        const img = new Image();
+        img.onload = () => {
+          pushUndoSnapshot();
+          const maxW = Math.min(320, (canvasSurface.clientWidth || 390) - 36);
+          const ratio = img.naturalHeight && img.naturalWidth ? img.naturalHeight / img.naturalWidth : 0.75;
+          const w = maxW;
+          const h = Math.max(80, Math.round(w * ratio));
+          const el = createElementBase('image', {
+            mediaId,
+            src: url,
+            w,
+            h,
+            borderRadius: 14,
+            objectFit: 'cover'
+          });
+          draftDoc.elements.push(el);
+          selectedId = el.id;
+          ensureCanvasFitsContent();
+          renderAll();
+          showToast('Image added');
+        };
+        img.src = url;
+      });
+
+      videoFileInput.addEventListener('change', async () => {
+        const file = videoFileInput.files && videoFileInput.files[0];
+        if (!file || mode !== 'owner_edit') return;
+        const mediaId = 'vid_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+        await saveMediaBlob(mediaId, file);
+        const url = URL.createObjectURL(file);
+        blobUrlCache.set(mediaId, url);
+
+        pushUndoSnapshot();
+        const w = Math.min(330, (canvasSurface.clientWidth || 390) - 32);
+        const h = Math.round(w * (9 / 16));
+        const el = createElementBase('video', {
+          mediaId,
+          src: url,
+          w,
+          h,
+          borderRadius: 14,
+          loop: true,
+          muted: true
+        });
+        draftDoc.elements.push(el);
+        selectedId = el.id;
+        ensureCanvasFitsContent();
+        renderAll();
+        showToast('Video uploaded');
+      });
+
+      document.getElementById('creationDock').addEventListener('click', (e) => {
+        const btn = e.target.closest('.dock-item');
+        if (!btn) return;
+        handleAddDockItem(btn.dataset.add);
+      });
+
+      // Drag & 8-Point Resize Mechanics
+      let activeGesture = null;
+
+      function updateHud(el, extraText) {
+        if (!el) {
+          dimHud.classList.remove('visible');
+          return;
+        }
+        dimHud.textContent =
+          `X:${Math.round(el.x)} Y:${Math.round(el.y)} · W:${Math.round(el.w)} H:${Math.round(el.h)}` +
+          (extraText ? ` · ${extraText}` : '');
+        dimHud.classList.add('visible');
+      }
+
+      function startGesture(e, el, modeType, handleDir) {
+        if (mode !== 'owner_edit') return;
+        e.stopPropagation();
+        selectedId = el.id;
+        renderInspector();
+        pushUndoSnapshot();
+
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+
+        activeGesture = {
+          type: modeType,
+          handleDir: handleDir || null,
+          elId: el.id,
+          startX: clientX,
+          startY: clientY,
+          origX: el.x,
+          origY: el.y,
+          origW: el.w,
+          origH: el.h
+        };
+        canvasSurface.classList.add('dragging-element');
+        updateHud(el);
+      }
+
+      function moveGesture(e) {
+        if (!activeGesture || mode !== 'owner_edit') return;
+        const el = draftDoc.elements.find((item) => item.id === activeGesture.elId);
+        if (!el) return;
+
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        const dx = clientX - activeGesture.startX;
+        const dy = clientY - activeGesture.startY;
+        const cw = canvasSurface.clientWidth || 390;
+        const centerX = cw / 2;
+
+        snapGuideV.style.display = 'none';
+        snapGuideH.style.display = 'none';
+
+        if (activeGesture.type === 'drag') {
+          let nx = activeGesture.origX + dx;
+          let ny = Math.max(0, activeGesture.origY + dy);
+
+          // Snap element horizontal center to canvas center
+          const elCenterX = nx + el.w / 2;
+          if (Math.abs(elCenterX - centerX) <= 7) {
+            nx = Math.round(centerX - el.w / 2);
+            el.isCentered = true;
+            snapGuideV.style.left = Math.round(centerX) + 'px';
+            snapGuideV.style.display = 'block';
+          } else {
+            el.isCentered = false;
+            nx = Math.round(nx);
+          }
+
+          el.x = nx;
+          el.y = Math.round(ny);
+        } else if (activeGesture.type === 'resize') {
+          const dir = activeGesture.handleDir;
+          let nx = activeGesture.origX;
+          let ny = activeGesture.origY;
+          let nw = activeGesture.origW;
+          let nh = activeGesture.origH;
+
+          if (dir.includes('e')) nw = Math.max(28, activeGesture.origW + dx);
+          if (dir.includes('s')) nh = Math.max(18, activeGesture.origH + dy);
+          if (dir.includes('w')) {
+            const proposedW = Math.max(28, activeGesture.origW - dx);
+            nx = activeGesture.origX + (activeGesture.origW - proposedW);
+            nw = proposedW;
+          }
+          if (dir.includes('n')) {
+            const proposedH = Math.max(18, activeGesture.origH - dy);
+            ny = Math.max(0, activeGesture.origY + (activeGesture.origH - proposedH));
+            nh = proposedH;
+          }
+
+          el.x = Math.round(nx);
+          el.y = Math.round(ny);
+          el.w = Math.round(nw);
+          el.h = Math.round(nh);
+        }
+
+        ensureCanvasFitsContent();
+        renderAll();
+        updateHud(el);
+      }
+
+      function endGesture() {
+        if (!activeGesture) return;
+        activeGesture = null;
+        canvasSurface.classList.remove('dragging-element');
+        snapGuideV.style.display = 'none';
+        snapGuideH.style.display = 'none';
+        dimHud.classList.remove('visible');
+      }
+
+      document.addEventListener('mousemove', moveGesture);
+      document.addEventListener('touchmove', moveGesture, { passive: true });
+      document.addEventListener('mouseup', endGesture);
+      document.addEventListener('touchend', endGesture);
+
+      // Inspector Easy Position, Size & Style Controls
+      function getSelectedElement() {
+        if (mode !== 'owner_edit' || !selectedId) return null;
+        return draftDoc.elements.find((e) => e.id === selectedId) || null;
+      }
+
+      function applyEasyPosition(action) {
+        const el = getSelectedElement();
+        if (!el) return;
+        pushUndoSnapshot();
+        const cw = canvasSurface.clientWidth || 390;
+        const vh = cameraScroll.clientHeight || 640;
+        const st = cameraScroll.scrollTop || 0;
+
+        if (action === 'left') {
+          el.isCentered = false;
+          el.x = 16;
+        } else if (action === 'center-h') {
+          el.isCentered = true;
+          el.x = Math.max(0, Math.round((cw - el.w) / 2));
+        } else if (action === 'right') {
+          el.isCentered = false;
+          el.x = Math.max(0, Math.round(cw - el.w - 16));
+        } else if (action === 'center-v') {
+          el.y = Math.max(0, Math.round(st + (vh - el.h) / 2));
+        }
+
+        ensureCanvasFitsContent();
+        renderAll();
+      }
+
+      document.querySelectorAll('[data-align]').forEach((btn) => {
+        btn.addEventListener('click', () => applyEasyPosition(btn.dataset.align));
+      });
+
+      document.querySelectorAll('[data-nudge]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const el = getSelectedElement();
+          if (!el) return;
+          const [ndx, ndy] = btn.dataset.nudge.split(',').map(Number);
+          pushUndoSnapshot();
+          if (ndx !== 0) el.isCentered = false;
+          el.x = Math.round(el.x + ndx);
+          el.y = Math.max(0, Math.round(el.y + ndy));
+          ensureCanvasFitsContent();
+          renderAll();
+        });
+      });
+
+      propW.addEventListener('change', () => {
+        const el = getSelectedElement();
+        if (!el) return;
+        const val = Math.max(24, Number(propW.value) || el.w);
+        pushUndoSnapshot();
+        el.w = Math.round(val);
+        if (el.isCentered) {
+          const cw = canvasSurface.clientWidth || 390;
+          el.x = Math.max(0, Math.round((cw - el.w) / 2));
+        }
+        renderAll();
+      });
+
+      propH.addEventListener('change', () => {
+        const el = getSelectedElement();
+        if (!el) return;
+        const val = Math.max(16, Number(propH.value) || el.h);
+        pushUndoSnapshot();
+        el.h = Math.round(val);
+        ensureCanvasFitsContent();
+        renderAll();
+      });
+
+      function scaleSelected(factor) {
+        const el = getSelectedElement();
+        if (!el) return;
+        pushUndoSnapshot();
+        el.w = Math.max(24, Math.round(el.w * factor));
+        el.h = Math.max(16, Math.round(el.h * factor));
+        if (el.type === 'text' || el.type === 'heading' || el.type === 'sticky' || el.type === 'button') {
+          el.fontSize = Math.max(10, Math.min(140, Math.round((el.fontSize || 16) * factor)));
+        }
+        if (el.isCentered) {
+          const cw = canvasSurface.clientWidth || 390;
+          el.x = Math.max(0, Math.round((cw - el.w) / 2));
+        }
+        ensureCanvasFitsContent();
+        renderAll();
+      }
+
+      document.getElementById('scaleDownBtn').addEventListener('click', () => scaleSelected(0.9));
+      document.getElementById('scaleUpBtn').addEventListener('click', () => scaleSelected(1.1));
+
+      function renderInspector() {
+        const el = getSelectedElement();
+        if (mode !== 'owner_edit' || !el) {
+          inspectorBar.classList.remove('visible');
+          return;
+        }
+        inspectorBar.classList.add('visible');
+        propW.value = Math.round(el.w);
+        propH.value = Math.round(el.h);
+
+        let html = '';
+        if (el.type === 'text' || el.type === 'heading' || el.type === 'sticky' || el.type === 'button') {
+          const fonts = ['Inter', 'Playfair Display', 'Lora', 'Montserrat', 'Roboto Mono', 'Caveat'];
+          html += `
+            <select class="insp-select" id="inspFont">
+              ${fonts.map((f) => `<option value="${f}" ${el.fontFamily === f ? 'selected' : ''}>${f}</option>`).join('')}
+            </select>
+            <label class="inspector-group-label">Size</label>
+            <input class="insp-number" id="inspFontSize" type="number" min="10" max="140" value="${el.fontSize || 16}" />
+            <button class="insp-chip" id="inspBold" type="button"><b>B</b></button>
+            <button class="insp-chip" id="inspItalic" type="button"><i>I</i></button>
+            <input class="insp-color" id="inspColor" type="color" value="${el.color || '#0f172a'}" title="Text Color" />
+            <input class="insp-color" id="inspBg" type="color" value="${el.bgColor && el.bgColor.startsWith('#') ? el.bgColor : '#ffffff'}" title="Fill Color" />
+          `;
+        } else if (el.type === 'image' || el.type === 'video') {
+          html += `
+            <select class="insp-select" id="inspFit">
+              <option value="cover" ${el.objectFit === 'cover' ? 'selected' : ''}>Cover</option>
+              <option value="contain" ${el.objectFit === 'contain' ? 'selected' : ''}>Contain</option>
+            </select>
+            <label class="inspector-group-label">Radius</label>
+            <input class="insp-number" id="inspRadius" type="number" min="0" max="120" value="${el.borderRadius || 0}" />
+          `;
+          if (el.type === 'video') {
+            html += `
+              <button class="insp-chip" id="inspLoop" type="button">${el.loop ? 'Loop: On' : 'Loop: Off'}</button>
+              <button class="insp-chip" id="inspMute" type="button">${el.muted ? 'Muted' : 'Sound'}</button>
+            `;
+          }
+        } else if (el.type === 'card') {
+          html += `
+            <input class="insp-color" id="inspBg" type="color" value="${el.bgColor && el.bgColor.startsWith('#') ? el.bgColor : '#f8fafc'}" title="Card Color" />
+            <label class="inspector-group-label">Radius</label>
+            <input class="insp-number" id="inspRadius" type="number" min="0" max="120" value="${el.borderRadius || 0}" />
+          `;
+        } else if (el.type === 'divider') {
+          html += `
+            <input class="insp-color" id="inspColor" type="color" value="${el.color || '#cbd5e1'}" title="Line Color" />
+            <label class="inspector-group-label">Thick</label>
+            <input class="insp-number" id="inspThick" type="number" min="1" max="20" value="${el.thickness || 2}" />
+          `;
+        }
+
+        html += `
+          <button class="insp-chip" id="inspFront" type="button">Front</button>
+          <button class="insp-chip" id="inspBack" type="button">Back</button>
+          <button class="insp-chip danger" id="inspDelete" type="button">Delete</button>
+        `;
+
+        styleRow.innerHTML = html;
+
+        const inspFont = document.getElementById('inspFont');
+        if (inspFont) inspFont.addEventListener('change', () => { pushUndoSnapshot(); el.fontFamily = inspFont.value; renderAll(); });
+
+        const inspFontSize = document.getElementById('inspFontSize');
+        if (inspFontSize) inspFontSize.addEventListener('change', () => { pushUndoSnapshot(); el.fontSize = Math.max(10, Number(inspFontSize.value) || 16); renderAll(); });
+
+        const inspBold = document.getElementById('inspBold');
+        if (inspBold) inspBold.addEventListener('click', () => { pushUndoSnapshot(); el.fontWeight = el.fontWeight === '700' ? '400' : '700'; renderAll(); });
+
+        const inspItalic = document.getElementById('inspItalic');
+        if (inspItalic) inspItalic.addEventListener('click', () => { pushUndoSnapshot(); el.fontStyle = el.fontStyle === 'italic' ? 'normal' : 'italic'; renderAll(); });
+
+        const inspColor = document.getElementById('inspColor');
+        if (inspColor) inspColor.addEventListener('input', () => { el.color = inspColor.value; renderAll(); });
+
+        const inspBg = document.getElementById('inspBg');
+        if (inspBg) inspBg.addEventListener('input', () => { el.bgColor = inspBg.value; renderAll(); });
+
+        const inspFit = document.getElementById('inspFit');
+        if (inspFit) inspFit.addEventListener('change', () => { pushUndoSnapshot(); el.objectFit = inspFit.value; renderAll(); });
+
+        const inspRadius = document.getElementById('inspRadius');
+        if (inspRadius) inspRadius.addEventListener('change', () => { pushUndoSnapshot(); el.borderRadius = Math.max(0, Number(inspRadius.value) || 0); renderAll(); });
+
+        const inspLoop = document.getElementById('inspLoop');
+        if (inspLoop) inspLoop.addEventListener('click', () => { pushUndoSnapshot(); el.loop = !el.loop; renderAll(); });
+
+        const inspMute = document.getElementById('inspMute');
+        if (inspMute) inspMute.addEventListener('click', () => { pushUndoSnapshot(); el.muted = !el.muted; renderAll(); });
+
+        const inspThick = document.getElementById('inspThick');
+        if (inspThick) inspThick.addEventListener('change', () => { pushUndoSnapshot(); el.thickness = Math.max(1, Number(inspThick.value) || 2); renderAll(); });
+
+        const inspFront = document.getElementById('inspFront');
+        if (inspFront) inspFront.addEventListener('click', () => {
+          pushUndoSnapshot();
+          const idx = draftDoc.elements.findIndex((e) => e.id === el.id);
+          if (idx > -1) {
+            const [item] = draftDoc.elements.splice(idx, 1);
+            draftDoc.elements.push(item);
+            renderAll();
+          }
+        });
+
+        const inspBack = document.getElementById('inspBack');
+        if (inspBack) inspBack.addEventListener('click', () => {
+          pushUndoSnapshot();
+          const idx = draftDoc.elements.findIndex((e) => e.id === el.id);
+          if (idx > -1) {
+            const [item] = draftDoc.elements.splice(idx, 1);
+            draftDoc.elements.unshift(item);
+            renderAll();
+          }
+        });
+
+        const inspDelete = document.getElementById('inspDelete');
+        if (inspDelete) inspDelete.addEventListener('click', () => {
+          pushUndoSnapshot();
+          draftDoc.elements = draftDoc.elements.filter((e) => e.id !== el.id);
+          selectedId = null;
+          renderAll();
+        });
+      }
+
+      // Render Canvas Elements
+      function renderAll() {
+        updateTopbar();
+        syncCenteredElementsForViewport();
+
+        const doc = activeDoc();
+        canvasSurface.style.height = (doc.canvasHeight || 960) + 'px';
+        canvasSurface.classList.toggle('grid-on', mode === 'owner_edit' && showGrid);
+
+        tapToEditWrap.style.display = mode === 'owner_blanket' ? 'flex' : 'none';
+        creationDockWrap.classList.toggle('visible', mode === 'owner_edit');
+
+        elementsLayer.innerHTML = '';
+
+        doc.elements.forEach((el, index) => {
+          const wrap = document.createElement('div');
+          wrap.className = 'canvas-el';
+          if (mode === 'owner_edit') {
+            wrap.classList.add('editable');
+            if (el.id === selectedId) wrap.classList.add('selected');
+          }
+          wrap.style.left = Math.round(el.x) + 'px';
+          wrap.style.top = Math.round(el.y) + 'px';
+          wrap.style.width = Math.round(el.w) + 'px';
+          wrap.style.height = Math.round(el.h) + 'px';
+          wrap.style.zIndex = String(10 + index);
+
+          const inner = document.createElement('div');
+          inner.className = 'el-inner';
+          inner.style.borderRadius = (el.borderRadius || 0) + 'px';
+          if (el.bgColor && el.bgColor !== 'transparent') {
+            inner.style.backgroundColor = el.bgColor;
+          }
+          if (el.borderWidth && el.borderColor && el.borderColor !== 'transparent') {
+            inner.style.border = `${el.borderWidth}px solid ${el.borderColor}`;
+          }
+
+          if (el.type === 'text' || el.type === 'heading' || el.type === 'sticky') {
+            const tDiv = document.createElement('div');
+            tDiv.className = 'el-text-content';
+            tDiv.style.fontFamily = `'${el.fontFamily || 'Inter'}', sans-serif`;
+            tDiv.style.fontSize = (el.fontSize || 16) + 'px';
+            tDiv.style.fontWeight = el.fontWeight || '400';
+            tDiv.style.fontStyle = el.fontStyle || 'normal';
+            tDiv.style.textAlign = el.textAlign || 'left';
+            tDiv.style.color = el.color || '#0f172a';
+            tDiv.style.padding = el.type === 'sticky' ? '12px' : '4px 6px';
+            tDiv.textContent = el.text || '';
+
+            if (mode === 'owner_edit') {
+              tDiv.addEventListener('dblclick', (ev) => {
+                ev.stopPropagation();
+                tDiv.contentEditable = 'true';
+                tDiv.focus();
+              });
+              tDiv.addEventListener('blur', () => {
+                tDiv.contentEditable = 'false';
+                if (el.text !== tDiv.textContent) {
+                  pushUndoSnapshot();
+                  el.text = tDiv.textContent;
+                }
+              });
+            }
+            inner.appendChild(tDiv);
+          } else if (el.type === 'image') {
+            const img = document.createElement('img');
+            img.className = 'el-media';
+            img.style.objectFit = el.objectFit || 'cover';
+            img.alt = '';
+            resolveMediaUrl(el).then((url) => {
+              if (url) img.src = url;
+            });
+            inner.appendChild(img);
+          } else if (el.type === 'video') {
+            const vid = document.createElement('video');
+            vid.className = 'el-video';
+            vid.style.objectFit = el.objectFit || 'cover';
+            vid.controls = mode !== 'owner_edit';
+            vid.loop = !!el.loop;
+            vid.muted = !!el.muted;
+            vid.playsInline = true;
+            if (mode !== 'owner_edit') vid.autoplay = true;
+            resolveMediaUrl(el).then((url) => {
+              if (url) vid.src = url;
+            });
+            inner.appendChild(vid);
+          } else if (el.type === 'button') {
+            const a = document.createElement('a');
+            a.className = 'el-button-link';
+            a.href = el.href || '#';
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            a.style.fontFamily = `'${el.fontFamily || 'Inter'}', sans-serif`;
+            a.style.fontSize = (el.fontSize || 14) + 'px';
+            a.style.fontWeight = el.fontWeight || '600';
+            a.style.color = el.color || '#ffffff';
+            a.textContent = el.text || 'Button';
+            if (mode === 'owner_edit') {
+              a.addEventListener('click', (ev) => ev.preventDefault());
+              a.addEventListener('dblclick', (ev) => {
+                ev.stopPropagation();
+                const nextLabel = prompt('Button text:', el.text || 'Button');
+                if (nextLabel !== null) {
+                  const nextUrl = prompt('Button link URL:', el.href || 'https://example.com');
+                  pushUndoSnapshot();
+                  el.text = nextLabel;
+                  if (nextUrl !== null) el.href = nextUrl;
+                  renderAll();
+                }
+              });
+            }
+            inner.appendChild(a);
+          } else if (el.type === 'divider') {
+            const dWrap = document.createElement('div');
+            dWrap.className = 'el-divider-line';
+            const bar = document.createElement('div');
+            bar.className = 'el-divider-bar';
+            bar.style.height = (el.thickness || 2) + 'px';
+            bar.style.backgroundColor = el.color || '#cbd5e1';
+            dWrap.appendChild(bar);
+            inner.appendChild(dWrap);
+          }
+
+          wrap.appendChild(inner);
+
+          if (mode === 'owner_edit') {
+            const handles = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'];
+            handles.forEach((hDir) => {
+              const rh = document.createElement('div');
+              rh.className = `resize-handle rh-${hDir}`;
+              rh.addEventListener('mousedown', (ev) => startGesture(ev, el, 'resize', hDir));
+              rh.addEventListener('touchstart', (ev) => startGesture(ev, el, 'resize', hDir), { passive: false });
+              wrap.appendChild(rh);
+            });
+
+            wrap.addEventListener('mousedown', (ev) => {
+              if (ev.target.classList.contains('resize-handle')) return;
+              if (document.activeElement === wrap.querySelector('[contenteditable="true"]')) return;
+              startGesture(ev, el, 'drag', null);
+            });
+            wrap.addEventListener('touchstart', (ev) => {
+              if (ev.target.classList.contains('resize-handle')) return;
+              if (document.activeElement === wrap.querySelector('[contenteditable="true"]')) return;
+              startGesture(ev, el, 'drag', null);
+            }, { passive: false });
+          }
+
+          elementsLayer.appendChild(wrap);
+        });
+
+        renderInspector();
+      }
+
+      canvasSurface.addEventListener('click', (e) => {
+        if (mode !== 'owner_edit') return;
+        if (!e.target.closest('.canvas-el')) {
+          selectedId = null;
+          renderInspector();
+          renderAll();
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        syncCenteredElementsForViewport();
+        renderAll();
+      });
+
+      renderAll();
+
+      // If a shared endpoint is configured, load the latest published layout for everyone
+      if (cloudCfg.endpoint) {
+        fetchSharedPublishedDoc().then((remoteDoc) => {
+          if (remoteDoc && mode !== 'owner_edit') {
+            publishedDoc = remoteDoc;
+            localStorage.setItem(STORAGE_KEY_PUBLISHED, JSON.stringify(publishedDoc));
+            renderAll();
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
