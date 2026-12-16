@@ -9,28 +9,30 @@
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,700;1,400&family=Montserrat:wght@500;600;700&family=Playfair+Display:wght@600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-app: #eef1f5;
-      --surface-white: #ffffff;
-      --surface-frosted: rgba(255, 255, 255, 0.78);
-      --surface-frosted-strong: rgba(255, 255, 255, 0.92);
-      --border-hairline: rgba(15, 23, 42, 0.08);
-      --border-subtle: rgba(15, 23, 42, 0.14);
-      --text-primary: #0f172a;
-      --text-secondary: #475569;
-      --text-muted: #94a3b8;
-      --accent: #0f172a;
-      --accent-soft: rgba(15, 23, 42, 0.06);
-      --danger: #dc2626;
-      --snap-line: #2563eb;
+      /* Dark charcoal / deep slate-black theme (not pure #000000) */
+      --bg-app: #12151b;
+      --surface-white: #1c2028;
+      --surface-frosted: rgba(28, 32, 40, 0.84);
+      --surface-frosted-strong: rgba(34, 39, 49, 0.94);
+      --surface-control: #262c37;
+      --border-hairline: rgba(255, 255, 255, 0.08);
+      --border-subtle: rgba(255, 255, 255, 0.15);
+      --text-primary: #f1f5f9;
+      --text-secondary: #9aa5b4;
+      --text-muted: #6b7482;
+      --accent: #f1f5f9;
+      --accent-soft: rgba(255, 255, 255, 0.07);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.14);
+      --snap-line: #60a5fa;
       --mobile-w: 430px;
       --header-h: 56px;
       --radius-pill: 999px;
       --radius-lg: 20px;
       --radius-md: 14px;
       --radius-sm: 10px;
-      --shadow-frame: 0 24px 60px rgba(15, 23, 42, 0.14), 0 0 0 1px rgba(15, 23, 42, 0.07);
-      --shadow-dock: 0 12px 32px rgba(15, 23, 42, 0.14), 0 2px 8px rgba(15, 23, 42, 0.06);
-      --shadow-float: 0 10px 26px rgba(15, 23, 42, 0.16), 0 2px 6px rgba(15, 23, 42, 0.06);
+      --shadow-frame: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.08);
+      --shadow-float: 0 10px 26px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.25);
     }
 
     * {
@@ -98,7 +100,7 @@
       height: 28px;
       border-radius: 9px;
       background: var(--text-primary);
-      color: #ffffff;
+      color: #181c23;
       display: grid;
       place-items: center;
       font-weight: 700;
@@ -126,9 +128,9 @@
     }
 
     .status-pill.editing {
-      background: #eff6ff;
-      color: #1d4ed8;
-      border-color: rgba(37, 99, 235, 0.22);
+      background: rgba(96, 165, 250, 0.16);
+      color: #93c5fd;
+      border-color: rgba(96, 165, 250, 0.3);
     }
 
     .topbar-actions {
@@ -143,7 +145,7 @@
       padding: 0 9px;
       border-radius: var(--radius-pill);
       border: 1px solid var(--border-hairline);
-      background: rgba(255, 255, 255, 0.85);
+      background: var(--surface-control);
       color: var(--text-primary);
       font-family: inherit;
       font-size: 12px;
@@ -167,7 +169,7 @@
 
     .icon-btn.active {
       background: var(--text-primary);
-      color: #ffffff;
+      color: #181c23;
       border-color: var(--text-primary);
     }
 
@@ -185,7 +187,7 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.24);
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.28);
     }
 
     .save-btn:active {
@@ -262,7 +264,7 @@
     }
 
     .canvas-surface.grid-on {
-      background-image: radial-gradient(rgba(15, 23, 42, 0.14) 1px, transparent 1px);
+      background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
       background-size: 18px 18px;
     }
 
@@ -300,16 +302,17 @@
       left: 50%;
       transform: translateX(-50%);
       z-index: 50;
-      background: rgba(15, 23, 42, 0.88);
-      color: #ffffff;
+      background: rgba(15, 18, 24, 0.92);
+      color: #f8fafc;
       font-size: 11px;
       font-weight: 600;
       font-variant-numeric: tabular-nums;
       padding: 5px 11px;
       border-radius: var(--radius-pill);
+      border: 1px solid var(--border-subtle);
       pointer-events: none;
       display: none;
-      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.22);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
       white-space: nowrap;
     }
 
@@ -372,7 +375,7 @@
       height: 100%;
       display: block;
       object-fit: cover;
-      background: #090d16;
+      background: #11141a;
     }
 
     .canvas-el.editable .el-video {
@@ -408,13 +411,13 @@
       position: absolute;
       width: 12px;
       height: 12px;
-      background: #ffffff;
+      background: #1c2028;
       border: 2px solid var(--snap-line);
       border-radius: 50%;
       z-index: 30;
       display: none;
       touch-action: none;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.2);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
     }
 
     .canvas-el.editable.selected .resize-handle {
@@ -430,7 +433,7 @@
     .rh-sw { bottom: -6px; left: -6px; cursor: nesw-resize; }
     .rh-w  { top: 50%; left: -6px; transform: translateY(-50%); cursor: ew-resize; }
 
-    /* Floating "Tap to Edit" Pill in White Blanket View */
+    /* Floating "Tap to Edit" Pill in Blanket View */
     .tap-to-edit-wrap {
       position: sticky;
       bottom: 24px;
@@ -514,7 +517,7 @@
       padding: 0 9px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border-hairline);
-      background: #ffffff;
+      background: var(--surface-control);
       color: var(--text-primary);
       font-family: inherit;
       font-size: 11.5px;
@@ -534,8 +537,8 @@
 
     .insp-chip.danger {
       color: var(--danger);
-      border-color: rgba(220, 38, 38, 0.22);
-      background: #fef2f2;
+      border-color: rgba(248, 113, 113, 0.28);
+      background: var(--danger-soft);
     }
 
     .insp-number {
@@ -543,7 +546,7 @@
       height: 28px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border-subtle);
-      background: #ffffff;
+      background: var(--surface-control);
       color: var(--text-primary);
       font-family: 'Roboto Mono', monospace;
       font-size: 11.5px;
@@ -555,7 +558,7 @@
       height: 28px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border-subtle);
-      background: #ffffff;
+      background: var(--surface-control);
       color: var(--text-primary);
       font-family: inherit;
       font-size: 11.5px;
@@ -568,7 +571,7 @@
       padding: 1px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border-subtle);
-      background: #ffffff;
+      background: var(--surface-control);
       cursor: pointer;
       flex-shrink: 0;
     }
@@ -615,7 +618,7 @@
       padding: 0 10px;
       border-radius: var(--radius-md);
       border: 1px solid var(--border-hairline);
-      background: rgba(255, 255, 255, 0.9);
+      background: var(--surface-control);
       color: var(--text-primary);
       font-family: inherit;
       display: flex;
@@ -625,7 +628,7 @@
       gap: 3px;
       cursor: pointer;
       flex-shrink: 0;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
       transition: transform 0.12s ease, background 0.15s ease;
     }
 
@@ -651,7 +654,7 @@
       position: fixed;
       inset: 0;
       z-index: 80;
-      background: rgba(15, 23, 42, 0.32);
+      background: rgba(10, 12, 16, 0.65);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       display: none;
@@ -667,7 +670,8 @@
     .modal-card {
       width: 100%;
       max-width: 360px;
-      background: #ffffff;
+      background: #20252f;
+      color: var(--text-primary);
       border-radius: var(--radius-lg);
       border: 1px solid var(--border-subtle);
       box-shadow: var(--shadow-float);
@@ -704,13 +708,13 @@
       font-family: inherit;
       font-size: 14px;
       color: var(--text-primary);
-      background: #f8fafc;
+      background: #161a21;
     }
 
     .text-input:focus {
       outline: 2px solid var(--snap-line);
       outline-offset: -1px;
-      background: #ffffff;
+      background: #191e26;
     }
 
     .eye-btn {
@@ -745,7 +749,7 @@
       border-radius: var(--radius-pill);
       border: none;
       background: var(--text-primary);
-      color: #ffffff;
+      color: #181c23;
       font-family: inherit;
       font-size: 13.5px;
       font-weight: 600;
@@ -757,7 +761,7 @@
       height: 40px;
       border-radius: var(--radius-pill);
       border: 1px solid var(--border-subtle);
-      background: #ffffff;
+      background: var(--surface-control);
       color: var(--text-secondary);
       font-family: inherit;
       font-size: 13px;
@@ -771,12 +775,13 @@
       left: 50%;
       transform: translateX(-50%);
       z-index: 90;
-      background: rgba(15, 23, 42, 0.9);
-      color: #ffffff;
+      background: rgba(15, 18, 24, 0.94);
+      color: #f8fafc;
       font-size: 12px;
       font-weight: 600;
       padding: 8px 14px;
       border-radius: var(--radius-pill);
+      border: 1px solid var(--border-subtle);
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s ease;
@@ -789,20 +794,15 @@
   </style>
 </head>
 <body>
-  <!-- GitHub Actions / Secrets hook:
-       During CI build, __NERIWEB_OWNER_PASS__ can be injected from repository/environment secrets.
-       If uninjected during local/preview testing, falls back to "steve123". -->
+  <!-- GitHub Actions injects NERIWEB_OWNER_PASS from GitHub Secrets at deploy/build time.
+       No fallback passcode is hardcoded in index.html. -->
   <script id="neriweb-secret-config" type="application/json">
     {
-      "ownerPasscode": "__NERIWEB_OWNER_PASS__",
-      "fallbackPasscode": "steve123"
+      "ownerPasscode": "__NERIWEB_OWNER_PASS__"
     }
   </script>
 
-  <!-- Optional Shared Cloud Sync Config:
-       To make "Save" sync across ALL devices and browsers for every visitor,
-       set "endpoint" and "apiKey" (e.g., a JSON storage / KV / serverless endpoint that supports GET & PUT/POST).
-       Leave blank to use local browser storage (localStorage + IndexedDB). -->
+  <!-- Optional Shared Cloud Sync Endpoint (GET + PUT/POST JSON) so Save publishes for all visitors -->
   <script id="neriweb-cloud-config" type="application/json">
     {
       "endpoint": "",
@@ -810,9 +810,7 @@
     }
   </script>
 
-  <!-- Baked-in default published layout:
-       You can also paste exported layout JSON here from the ☰ menu so everyone who loads index.html
-       sees your published layout even on a fresh browser. -->
+  <!-- Baked-in default published layout -->
   <script id="neriweb-default-layout" type="application/json">
     {
       "canvasHeight": 960,
@@ -822,7 +820,6 @@
 
   <div class="app-shell">
     <div class="mobile-viewport" id="mobileViewport">
-      <!-- Top Header -->
       <header class="topbar">
         <div class="brand-group">
           <div class="brand-logo" aria-hidden="true">N</div>
@@ -830,12 +827,9 @@
           <span class="status-pill" id="statusPill">Published</span>
         </div>
 
-        <div class="topbar-actions" id="topbarActions">
-          <!-- Populated dynamically based on mode -->
-        </div>
+        <div class="topbar-actions" id="topbarActions"></div>
       </header>
 
-      <!-- 3-Line Menu -->
       <nav class="menu-popover" id="menuPopover" aria-label="Site Menu">
         <button class="menu-item" id="menuOwnerBtn" type="button">
           <span>Owner Login</span>
@@ -851,10 +845,8 @@
         </button>
       </nav>
 
-      <!-- Live Dimension & Position HUD -->
       <div class="dim-hud" id="dimHud">X: 0 · Y: 0 · W: 0 · H: 0</div>
 
-      <!-- Scrollable Camera Stage -->
       <main class="camera-scroll" id="cameraScroll">
         <div class="canvas-surface" id="canvasSurface">
           <div class="snap-guide-v" id="snapGuideV"></div>
@@ -862,7 +854,6 @@
           <div id="elementsLayer"></div>
         </div>
 
-        <!-- Floating "Tap to Edit" in Owner White-Blanket Mode -->
         <div class="tap-to-edit-wrap" id="tapToEditWrap" style="display: none;">
           <button class="tap-to-edit-btn" id="tapToEditBtn" type="button">
             <span>Tap to Edit</span>
@@ -870,9 +861,7 @@
         </div>
       </main>
 
-      <!-- Contextual Inspector + Easy Position & Size Controls -->
       <section class="inspector-bar" id="inspectorBar" aria-label="Element Inspector">
-        <!-- Row 1: Easy Position & Size -->
         <div class="inspector-row" id="posSizeRow">
           <span class="inspector-group-label">Pos &amp; Size</span>
           <button class="insp-chip" data-align="left" title="Align Left">Left</button>
@@ -891,11 +880,9 @@
           <button class="insp-chip" id="scaleUpBtn" title="Grow 10%">+10%</button>
         </div>
 
-        <!-- Row 2: Type-specific styling & actions -->
         <div class="inspector-row" id="styleRow"></div>
       </section>
 
-      <!-- Horizontal Frosted Creation Dock -->
       <div class="creation-dock-wrap" id="creationDockWrap">
         <div class="creation-dock" id="creationDock">
           <button class="dock-item" data-add="text" type="button">
@@ -939,7 +926,6 @@
     </div>
   </div>
 
-  <!-- Owner Login Modal -->
   <div class="modal-backdrop" id="ownerModal" role="dialog" aria-modal="true" aria-labelledby="ownerModalTitle">
     <div class="modal-card">
       <h2 class="modal-title" id="ownerModalTitle">Owner Login</h2>
@@ -958,7 +944,6 @@
     </div>
   </div>
 
-  <!-- Hidden File Pickers -->
   <input id="imageFileInput" type="file" accept="image/*" style="display:none" />
   <input id="videoFileInput" type="file" accept="video/mp4,video/webm,video/ogg,video/quicktime,video/*" style="display:none" />
 
@@ -973,17 +958,20 @@
       const DB_STORE = 'blobs';
 
       const secretEl = document.getElementById('neriweb-secret-config');
-      let secretCfg = { ownerPasscode: '__NERIWEB_OWNER_PASS__', fallbackPasscode: 'steve123' };
+      let secretCfg = { ownerPasscode: '__NERIWEB_OWNER_PASS__' };
       try {
         if (secretEl && secretEl.textContent) {
           secretCfg = Object.assign(secretCfg, JSON.parse(secretEl.textContent));
         }
       } catch (_) {}
 
-      const ACTIVE_PASSCODE =
-        secretCfg.ownerPasscode && !secretCfg.ownerPasscode.startsWith('__NERIWEB_')
-          ? secretCfg.ownerPasscode
-          : secretCfg.fallbackPasscode;
+      // Reads NERIWEB_OWNER_PASS injected from GitHub Secrets.
+      // If uninjected (e.g. raw unbuilt file), ownerPasscode remains unconfigured until GitHub Actions injects it.
+      const HAS_INJECTED_PASSCODE =
+        typeof secretCfg.ownerPasscode === 'string' &&
+        secretCfg.ownerPasscode.length > 0 &&
+        !secretCfg.ownerPasscode.includes('__NERIWEB_OWNER_PASS__');
+      const ACTIVE_PASSCODE = HAS_INJECTED_PASSCODE ? secretCfg.ownerPasscode : null;
 
       const cloudEl = document.getElementById('neriweb-cloud-config');
       let cloudCfg = { endpoint: '', apiKey: '' };
@@ -1007,7 +995,6 @@
         }
       } catch (_) {}
 
-      // IndexedDB for local videos/images so large files persist cleanly
       function openMediaDB() {
         return new Promise((resolve, reject) => {
           const req = indexedDB.open(DB_NAME, 1);
@@ -1042,8 +1029,20 @@
         });
       }
 
+      function blobToDataUrl(blob) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result || '');
+          reader.onerror = () => reject(reader.error);
+          reader.readAsDataURL(blob);
+        });
+      }
+
       const blobUrlCache = new Map();
       async function resolveMediaUrl(el) {
+        if (el.src && (el.src.startsWith('data:') || el.src.startsWith('http://') || el.src.startsWith('https://'))) {
+          return el.src;
+        }
         if (el.mediaId) {
           if (blobUrlCache.has(el.mediaId)) return blobUrlCache.get(el.mediaId);
           const blob = await getMediaBlob(el.mediaId);
@@ -1054,6 +1053,23 @@
           }
         }
         return el.src || '';
+      }
+
+      async function hydrateDocMedia(docObj) {
+        const cloned = JSON.parse(JSON.stringify(docObj));
+        for (const el of cloned.elements || []) {
+          if ((el.type === 'image' || el.type === 'video') && el.mediaId) {
+            if (!el.src || el.src.startsWith('blob:')) {
+              const blob = await getMediaBlob(el.mediaId);
+              if (blob) {
+                try {
+                  el.src = await blobToDataUrl(blob);
+                } catch (_) {}
+              }
+            }
+          }
+        }
+        return cloned;
       }
 
       const defaultDoc = () => ({
@@ -1112,7 +1128,6 @@
         }
       }
 
-      // Modes: 'visitor' | 'owner_blanket' | 'owner_edit'
       let isOwner = sessionStorage.getItem(STORAGE_KEY_OWNER_SESSION) === '1';
       let mode = isOwner ? 'owner_blanket' : 'visitor';
       let publishedDoc = loadDoc(STORAGE_KEY_PUBLISHED);
@@ -1122,7 +1137,6 @@
       let undoStack = [];
       let redoStack = [];
 
-      // DOM refs
       const mobileViewport = document.getElementById('mobileViewport');
       const statusPill = document.getElementById('statusPill');
       const topbarActions = document.getElementById('topbarActions');
@@ -1158,7 +1172,7 @@
         toastEl.textContent = msg;
         toastEl.classList.add('show');
         clearTimeout(showToast._t);
-        showToast._t = setTimeout(() => toastEl.classList.remove('show'), 1800);
+        showToast._t = setTimeout(() => toastEl.classList.remove('show'), 2200);
       }
 
       function activeDoc() {
@@ -1202,7 +1216,6 @@
         }
       }
 
-      // Re-anchor elements with isCentered so desktop & mobile viewports keep centered items centered
       function syncCenteredElementsForViewport() {
         const doc = activeDoc();
         const cw = canvasSurface.clientWidth || mobileViewport.clientWidth || 390;
@@ -1266,29 +1279,40 @@
 
       async function saveAndExitEdit() {
         syncCenteredElementsForViewport();
-        const snapshot = JSON.parse(JSON.stringify(draftDoc));
-        publishedDoc = snapshot;
-        localStorage.setItem(STORAGE_KEY_PUBLISHED, JSON.stringify(snapshot));
-        localStorage.setItem(STORAGE_KEY_DRAFT, JSON.stringify(snapshot));
+        ensureCanvasFitsContent();
+        const fullSnapshot = await hydrateDocMedia(draftDoc);
+        publishedDoc = fullSnapshot;
+        try {
+          localStorage.setItem(STORAGE_KEY_PUBLISHED, JSON.stringify(fullSnapshot));
+          localStorage.setItem(STORAGE_KEY_DRAFT, JSON.stringify(fullSnapshot));
+        } catch (_) {
+          const lightweight = JSON.parse(JSON.stringify(fullSnapshot));
+          for (const el of lightweight.elements || []) {
+            if (el.src && el.src.startsWith('data:')) el.src = '';
+          }
+          localStorage.setItem(STORAGE_KEY_PUBLISHED, JSON.stringify(lightweight));
+          localStorage.setItem(STORAGE_KEY_DRAFT, JSON.stringify(lightweight));
+        }
         selectedId = null;
         mode = 'owner_blanket';
         renderAll();
 
         if (cloudCfg.endpoint) {
-          const synced = await pushSharedPublishedDoc(snapshot);
-          showToast(synced ? 'Saved & synced for everyone' : 'Saved locally (cloud sync retry)');
+          const synced = await pushSharedPublishedDoc(fullSnapshot);
+          showToast(synced ? 'Saved & published for everyone' : 'Saved locally (cloud sync failed)');
         } else {
-          showToast('Saved for this browser');
+          showToast('Saved layout & elements');
         }
       }
 
       menuExportJsonBtn.addEventListener('click', async () => {
         menuPopover.classList.remove('open');
-        const payload = JSON.stringify(activeDoc(), null, 2);
+        const fullDoc = await hydrateDocMedia(activeDoc());
+        const payload = JSON.stringify(fullDoc, null, 2);
         try {
           if (navigator.clipboard && navigator.clipboard.writeText) {
             await navigator.clipboard.writeText(payload);
-            showToast('Layout JSON copied');
+            showToast('Full layout JSON copied');
             return;
           }
         } catch (_) {}
@@ -1320,7 +1344,9 @@
 
       function openOwnerModal() {
         menuPopover.classList.remove('open');
-        loginError.textContent = '';
+        loginError.textContent = HAS_INJECTED_PASSCODE
+          ? ''
+          : 'NERIWEB_OWNER_PASS has not been injected into this build yet.';
         passcodeInput.value = '';
         ownerModal.classList.add('open');
         setTimeout(() => passcodeInput.focus(), 60);
@@ -1332,6 +1358,10 @@
 
       ownerLoginForm.addEventListener('submit', (e) => {
         e.preventDefault();
+        if (!ACTIVE_PASSCODE) {
+          loginError.textContent = 'NERIWEB_OWNER_PASS secret is not injected in index.html.';
+          return;
+        }
         const val = passcodeInput.value.trim();
         if (val === ACTIVE_PASSCODE) {
           isOwner = true;
@@ -1376,7 +1406,6 @@
         }
       });
 
-      // Creation Dock Actions
       function createElementBase(type, overrides) {
         const cw = canvasSurface.clientWidth || 390;
         const scrollTop = cameraScroll.scrollTop || 0;
@@ -1398,7 +1427,7 @@
             fontWeight: '400',
             fontStyle: 'normal',
             textAlign: 'left',
-            color: '#0f172a',
+            color: '#f1f5f9',
             bgColor: 'transparent',
             borderRadius: 12,
             borderColor: 'transparent',
@@ -1456,18 +1485,19 @@
             h: 150,
             fontSize: 15,
             fontFamily: 'Caveat',
-            bgColor: '#fef9c3',
+            color: '#181c23',
+            bgColor: '#fef08a',
             borderRadius: 14,
-            borderColor: 'rgba(15,23,42,0.08)',
+            borderColor: 'rgba(255,255,255,0.12)',
             borderWidth: 1
           });
         } else if (kind === 'card') {
           el = createElementBase('card', {
             w: 280,
             h: 150,
-            bgColor: '#f8fafc',
+            bgColor: '#252b36',
             borderRadius: 18,
-            borderColor: 'rgba(15,23,42,0.12)',
+            borderColor: 'rgba(255,255,255,0.12)',
             borderWidth: 1
           });
         } else if (kind === 'button') {
@@ -1478,8 +1508,8 @@
             h: 46,
             fontSize: 14,
             fontWeight: '600',
-            color: '#ffffff',
-            bgColor: '#0f172a',
+            color: '#181c23',
+            bgColor: '#f1f5f9',
             borderRadius: 999
           });
         } else if (kind === 'divider') {
@@ -1487,7 +1517,7 @@
           el = createElementBase('divider', {
             w: Math.min(300, cw - 48),
             h: 20,
-            color: '#cbd5e1',
+            color: '#475569',
             thickness: 2
           });
         }
@@ -1505,8 +1535,9 @@
         if (!file || mode !== 'owner_edit') return;
         const mediaId = 'img_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
         await saveMediaBlob(mediaId, file);
-        const url = URL.createObjectURL(file);
-        blobUrlCache.set(mediaId, url);
+        const dataUrl = await blobToDataUrl(file);
+        const objectUrl = URL.createObjectURL(file);
+        blobUrlCache.set(mediaId, objectUrl);
 
         const img = new Image();
         img.onload = () => {
@@ -1517,7 +1548,7 @@
           const h = Math.max(80, Math.round(w * ratio));
           const el = createElementBase('image', {
             mediaId,
-            src: url,
+            src: dataUrl,
             w,
             h,
             borderRadius: 14,
@@ -1529,7 +1560,7 @@
           renderAll();
           showToast('Image added');
         };
-        img.src = url;
+        img.src = objectUrl;
       });
 
       videoFileInput.addEventListener('change', async () => {
@@ -1537,15 +1568,16 @@
         if (!file || mode !== 'owner_edit') return;
         const mediaId = 'vid_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
         await saveMediaBlob(mediaId, file);
-        const url = URL.createObjectURL(file);
-        blobUrlCache.set(mediaId, url);
+        const objectUrl = URL.createObjectURL(file);
+        blobUrlCache.set(mediaId, objectUrl);
+        const inlineSrc = file.size <= 4 * 1024 * 1024 ? await blobToDataUrl(file) : '';
 
         pushUndoSnapshot();
         const w = Math.min(330, (canvasSurface.clientWidth || 390) - 32);
         const h = Math.round(w * (9 / 16));
         const el = createElementBase('video', {
           mediaId,
-          src: url,
+          src: inlineSrc,
           w,
           h,
           borderRadius: 14,
@@ -1565,7 +1597,6 @@
         handleAddDockItem(btn.dataset.add);
       });
 
-      // Drag & 8-Point Resize Mechanics
       let activeGesture = null;
 
       function updateHud(el, extraText) {
@@ -1623,7 +1654,6 @@
           let nx = activeGesture.origX + dx;
           let ny = Math.max(0, activeGesture.origY + dy);
 
-          // Snap element horizontal center to canvas center
           const elCenterX = nx + el.w / 2;
           if (Math.abs(elCenterX - centerX) <= 7) {
             nx = Math.round(centerX - el.w / 2);
@@ -1682,7 +1712,6 @@
       document.addEventListener('mouseup', endGesture);
       document.addEventListener('touchend', endGesture);
 
-      // Inspector Easy Position, Size & Style Controls
       function getSelectedElement() {
         if (mode !== 'owner_edit' || !selectedId) return null;
         return draftDoc.elements.find((e) => e.id === selectedId) || null;
@@ -1795,8 +1824,8 @@
             <input class="insp-number" id="inspFontSize" type="number" min="10" max="140" value="${el.fontSize || 16}" />
             <button class="insp-chip" id="inspBold" type="button"><b>B</b></button>
             <button class="insp-chip" id="inspItalic" type="button"><i>I</i></button>
-            <input class="insp-color" id="inspColor" type="color" value="${el.color || '#0f172a'}" title="Text Color" />
-            <input class="insp-color" id="inspBg" type="color" value="${el.bgColor && el.bgColor.startsWith('#') ? el.bgColor : '#ffffff'}" title="Fill Color" />
+            <input class="insp-color" id="inspColor" type="color" value="${el.color || '#f1f5f9'}" title="Text Color" />
+            <input class="insp-color" id="inspBg" type="color" value="${el.bgColor && el.bgColor.startsWith('#') ? el.bgColor : '#252b36'}" title="Fill Color" />
           `;
         } else if (el.type === 'image' || el.type === 'video') {
           html += `
@@ -1815,13 +1844,13 @@
           }
         } else if (el.type === 'card') {
           html += `
-            <input class="insp-color" id="inspBg" type="color" value="${el.bgColor && el.bgColor.startsWith('#') ? el.bgColor : '#f8fafc'}" title="Card Color" />
+            <input class="insp-color" id="inspBg" type="color" value="${el.bgColor && el.bgColor.startsWith('#') ? el.bgColor : '#252b36'}" title="Card Color" />
             <label class="inspector-group-label">Radius</label>
             <input class="insp-number" id="inspRadius" type="number" min="0" max="120" value="${el.borderRadius || 0}" />
           `;
         } else if (el.type === 'divider') {
           html += `
-            <input class="insp-color" id="inspColor" type="color" value="${el.color || '#cbd5e1'}" title="Line Color" />
+            <input class="insp-color" id="inspColor" type="color" value="${el.color || '#475569'}" title="Line Color" />
             <label class="inspector-group-label">Thick</label>
             <input class="insp-number" id="inspThick" type="number" min="1" max="20" value="${el.thickness || 2}" />
           `;
@@ -1899,7 +1928,6 @@
         });
       }
 
-      // Render Canvas Elements
       function renderAll() {
         updateTopbar();
         syncCenteredElementsForViewport();
@@ -1944,7 +1972,7 @@
             tDiv.style.fontWeight = el.fontWeight || '400';
             tDiv.style.fontStyle = el.fontStyle || 'normal';
             tDiv.style.textAlign = el.textAlign || 'left';
-            tDiv.style.color = el.color || '#0f172a';
+            tDiv.style.color = el.color || '#f1f5f9';
             tDiv.style.padding = el.type === 'sticky' ? '12px' : '4px 6px';
             tDiv.textContent = el.text || '';
 
@@ -1994,7 +2022,7 @@
             a.style.fontFamily = `'${el.fontFamily || 'Inter'}', sans-serif`;
             a.style.fontSize = (el.fontSize || 14) + 'px';
             a.style.fontWeight = el.fontWeight || '600';
-            a.style.color = el.color || '#ffffff';
+            a.style.color = el.color || '#181c23';
             a.textContent = el.text || 'Button';
             if (mode === 'owner_edit') {
               a.addEventListener('click', (ev) => ev.preventDefault());
@@ -2017,7 +2045,7 @@
             const bar = document.createElement('div');
             bar.className = 'el-divider-bar';
             bar.style.height = (el.thickness || 2) + 'px';
-            bar.style.backgroundColor = el.color || '#cbd5e1';
+            bar.style.backgroundColor = el.color || '#475569';
             dWrap.appendChild(bar);
             inner.appendChild(dWrap);
           }
@@ -2068,12 +2096,13 @@
 
       renderAll();
 
-      // If a shared endpoint is configured, load the latest published layout for everyone
       if (cloudCfg.endpoint) {
         fetchSharedPublishedDoc().then((remoteDoc) => {
           if (remoteDoc && mode !== 'owner_edit') {
             publishedDoc = remoteDoc;
-            localStorage.setItem(STORAGE_KEY_PUBLISHED, JSON.stringify(publishedDoc));
+            try {
+              localStorage.setItem(STORAGE_KEY_PUBLISHED, JSON.stringify(publishedDoc));
+            } catch (_) {}
             renderAll();
           }
         });
