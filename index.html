@@ -118,7 +118,6 @@
     .canvas-el.editable.selected { outline: 2px solid var(--snap-line); outline-offset: 1px; }
     .el-inner { width: 100%; height: 100%; position: relative; overflow: hidden; }
     .el-text-content { width: 100%; height: 100%; outline: none; word-break: break-word; white-space: pre-wrap; }
-    .el-text-content[contenteditable="true"] { cursor: text; user-select: text; -webkit-user-select: text; }
     .el-media { width: 100%; height: 100%; display: block; pointer-events: none; }
     .el-video { width: 100%; height: 100%; display: block; object-fit: cover; background: #11141a; }
     .canvas-el.editable .el-video { pointer-events: none; }
@@ -218,6 +217,7 @@
     .modal-card {
       width: 100%; max-width: 360px; background: #20252f; color: var(--text-primary);
       border-radius: var(--radius-lg); border: 1px solid var(--border-subtle); box-shadow: var(--shadow-float); padding: 22px;
+      max-height: 92vh; overflow-y: auto;
     }
     .modal-title { margin: 0 0 6px; font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
     .modal-desc { margin: 0 0 16px; font-size: 13px; color: var(--text-secondary); line-height: 1.45; }
@@ -241,6 +241,13 @@
       width: 100%; height: 40px; border-radius: var(--radius-pill); border: 1px solid var(--border-subtle);
       background: var(--surface-control); color: var(--text-secondary); font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer;
     }
+    .setup-box { display: none; margin: 0 0 14px; }
+    .setup-box.visible { display: block; }
+    .setup-label { font-size: 12px; color: var(--text-secondary); margin-bottom: 6px; line-height: 1.4; }
+    .setup-hash {
+      width: 100%; height: 86px; resize: none; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);
+      background: #161a21; color: #86efac; font-family: 'Roboto Mono', monospace; font-size: 12px; padding: 8px; word-break: break-all;
+    }
     .toast {
       position: fixed; bottom: 84px; left: 50%; transform: translateX(-50%); z-index: 90;
       background: rgba(15, 18, 24, 0.94); color: #f8fafc; font-size: 12px; font-weight: 600;
@@ -251,11 +258,12 @@
   </style>
 </head>
 <body>
-  <!-- A GitHub Action replaces the placeholder below with a SHA-256 hash of your
-       owner passcode (taken from the repository secret) when the site is deployed. -->
+  <!-- OWNER PASSCODE HASH
+       First time: open the site, Menu > Owner Login, type the passcode you want,
+       tap "Generate my hash", copy it, and paste it below in place of PASTE_HASH_HERE. -->
   <script id="neriweb-secret-config" type="application/json">
     {
-      "ownerHash": "__NERIWEB_OWNER_HASH__"
+      "ownerHash": "PASTE_HASH_HERE"
     }
   </script>
 
@@ -354,15 +362,20 @@
   <div class="modal-backdrop" id="ownerModal" role="dialog" aria-modal="true" aria-labelledby="ownerModalTitle">
     <div class="modal-card">
       <h2 class="modal-title" id="ownerModalTitle">Owner Login</h2>
-      <p class="modal-desc">Enter your owner passcode to unlock NeriWeb editing.</p>
+      <p class="modal-desc" id="ownerModalDesc">Enter your owner passcode to unlock NeriWeb editing.</p>
       <form id="ownerLoginForm">
         <div class="input-wrap">
           <input class="text-input" id="passcodeInput" type="password" placeholder="Owner passcode" autocomplete="current-password" required />
           <button class="eye-btn" id="togglePassEye" type="button">Show</button>
         </div>
+        <div class="setup-box" id="setupBox">
+          <div class="setup-label">Copy this hash, then paste it into <b>ownerHash</b> in index.html in place of PASTE_HASH_HERE and commit:</div>
+          <textarea class="setup-hash" id="setupHash" readonly></textarea>
+          <button class="secondary-btn" id="copyHashBtn" type="button" style="margin-top:8px">Copy hash</button>
+        </div>
         <div class="modal-error" id="loginError"></div>
         <div class="modal-actions">
-          <button class="primary-btn" type="submit">Unlock Owner Mode</button>
+          <button class="primary-btn" id="loginSubmitBtn" type="submit">Unlock Owner Mode</button>
           <button class="secondary-btn" id="notOwnerBtn" type="button">I'm not the owner</button>
         </div>
       </form>
@@ -381,7 +394,7 @@
       const DB_NAME = 'NeriWebMediaDB';
       const DB_STORE = 'blobs';
 
-      // ---------- Owner passcode (hash injected at deploy time) ----------
+      // ---------- Owner passcode (hash lives in the JSON tag at the top) ----------
       let secretCfg = { ownerHash: '' };
       try {
         const secretEl = document.getElementById('neriweb-secret-config');
@@ -390,9 +403,9 @@
         }
       } catch (_) {}
 
-      // A real injected value is exactly 64 hex characters (SHA-256).
+      // A real hash is exactly 64 hex characters (SHA-256).
       const OWNER_HASH = String(secretCfg.ownerHash || '').trim().toLowerCase();
-      const HAS_INJECTED_PASSCODE = /^[0-9a-f]{64}$/.test(OWNER_HASH);
+      const HAS_HASH = /^[0-9a-f]{64}$/.test(OWNER_HASH);
 
       async function sha256Hex(str) {
         const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
@@ -538,6 +551,7 @@
       // ---------- State ----------
       let isOwner = false;
       try { isOwner = sessionStorage.getItem(STORAGE_KEY_OWNER_SESSION) === '1'; } catch (_) {}
+      if (!HAS_HASH) isOwner = false;
       let mode = isOwner ? 'owner_blanket' : 'visitor';
       let publishedDoc = loadDoc(STORAGE_KEY_PUBLISHED);
       let draftDoc = JSON.parse(JSON.stringify(publishedDoc));
@@ -569,10 +583,16 @@
       const propH = $('propH');
       const creationDockWrap = $('creationDockWrap');
       const ownerModal = $('ownerModal');
+      const ownerModalTitle = $('ownerModalTitle');
+      const ownerModalDesc = $('ownerModalDesc');
       const ownerLoginForm = $('ownerLoginForm');
       const passcodeInput = $('passcodeInput');
       const togglePassEye = $('togglePassEye');
       const loginError = $('loginError');
+      const loginSubmitBtn = $('loginSubmitBtn');
+      const setupBox = $('setupBox');
+      const setupHash = $('setupHash');
+      const copyHashBtn = $('copyHashBtn');
       const notOwnerBtn = $('notOwnerBtn');
       const imageFileInput = $('imageFileInput');
       const videoFileInput = $('videoFileInput');
@@ -668,7 +688,7 @@
         const savePublishBtn = $('savePublishBtn');
         if (savePublishBtn) savePublishBtn.addEventListener('click', saveAndExitEdit);
 
-        menuOwnerSub.textContent = isOwner ? 'Owner active' : 'Passcode';
+        menuOwnerSub.textContent = isOwner ? 'Owner active' : (HAS_HASH ? 'Passcode' : 'First setup');
       }
 
       async function saveAndExitEdit() {
@@ -738,10 +758,19 @@
 
       function openOwnerModal() {
         menuPopover.classList.remove('open');
-        loginError.textContent = HAS_INJECTED_PASSCODE
-          ? ''
-          : 'Passcode not set up in this build. Deploy through GitHub Actions with the NERIWEB_OWNER_PASS secret.';
+        loginError.textContent = '';
         passcodeInput.value = '';
+        setupBox.classList.remove('visible');
+        setupHash.value = '';
+        if (HAS_HASH) {
+          ownerModalTitle.textContent = 'Owner Login';
+          ownerModalDesc.textContent = 'Enter your owner passcode to unlock NeriWeb editing.';
+          loginSubmitBtn.textContent = 'Unlock Owner Mode';
+        } else {
+          ownerModalTitle.textContent = 'First-time setup';
+          ownerModalDesc.textContent = 'Type the passcode you want to use (long is safer), then tap Generate my hash.';
+          loginSubmitBtn.textContent = 'Generate my hash';
+        }
         ownerModal.classList.add('open');
         setTimeout(() => passcodeInput.focus(), 60);
       }
@@ -749,17 +778,25 @@
 
       ownerLoginForm.addEventListener('submit', async (e) => {
         e.preventDefault();
-        if (!HAS_INJECTED_PASSCODE) {
-          loginError.textContent = 'Passcode not set up in this build. Re-run the GitHub Action.';
-          return;
-        }
         if (!(window.crypto && crypto.subtle)) {
           loginError.textContent = 'Secure context required. Open the site over https.';
           return;
         }
         const val = passcodeInput.value.trim();
+        if (!val) return;
         let hash = '';
         try { hash = await sha256Hex('neriweb:' + val); } catch (_) {}
+
+        if (!HAS_HASH) {
+          // Setup mode: show the hash so it can be pasted into index.html
+          setupHash.value = hash;
+          setupBox.classList.add('visible');
+          loginError.textContent = '';
+          setupHash.focus();
+          setupHash.select();
+          return;
+        }
+
         if (hash && hash === OWNER_HASH) {
           isOwner = true;
           try { sessionStorage.setItem(STORAGE_KEY_OWNER_SESSION, '1'); } catch (_) {}
@@ -770,6 +807,20 @@
           showToast('Welcome, Owner');
         } else {
           loginError.textContent = 'Incorrect passcode.';
+        }
+      });
+
+      copyHashBtn.addEventListener('click', async () => {
+        const text = setupHash.value;
+        if (!text) return;
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast('Hash copied');
+        } catch (_) {
+          setupHash.focus();
+          setupHash.select();
+          try { document.execCommand('copy'); showToast('Hash copied'); }
+          catch (__) { showToast('Press and hold to copy'); }
         }
       });
 
@@ -965,7 +1016,6 @@
         const dy = clientY - activeGesture.startY;
         if (!activeGesture.pushedUndo) {
           if (Math.abs(dx) < 3 && Math.abs(dy) < 3) return;
-          // snapshot the state from before the first change
           const keep = { x: el.x, y: el.y, w: el.w, h: el.h };
           el.x = activeGesture.origX; el.y = activeGesture.origY; el.w = activeGesture.origW; el.h = activeGesture.origH;
           pushUndoSnapshot();
@@ -1282,21 +1332,6 @@
             tDiv.style.color = el.color || '#f1f5f9';
             tDiv.style.padding = el.type === 'sticky' ? '12px' : '4px 6px';
             tDiv.textContent = el.text || '';
-
-            if (mode === 'owner_edit') {
-              tDiv.addEventListener('dblclick', (ev) => {
-                ev.stopPropagation();
-                tDiv.contentEditable = 'true';
-                tDiv.focus();
-              });
-              tDiv.addEventListener('blur', () => {
-                tDiv.contentEditable = 'false';
-                if (el.text !== tDiv.textContent) {
-                  pushUndoSnapshot();
-                  el.text = tDiv.textContent;
-                }
-              });
-            }
             inner.appendChild(tDiv);
           } else if (el.type === 'image') {
             const img = document.createElement('img');
@@ -1329,7 +1364,6 @@
             a.textContent = el.text || 'Button';
             if (mode === 'owner_edit') {
               a.addEventListener('click', (ev) => ev.preventDefault());
-              a.addEventListener('dblclick', (ev) => { ev.stopPropagation(); editElementText(el); });
             }
             inner.appendChild(a);
           } else if (el.type === 'divider') {
@@ -1354,13 +1388,12 @@
               wrap.appendChild(rh);
             });
 
-            const isEditingText = () => !!wrap.querySelector('[contenteditable="true"]');
             wrap.addEventListener('mousedown', (ev) => {
-              if (ev.target.classList.contains('resize-handle') || isEditingText()) return;
+              if (ev.target.classList.contains('resize-handle')) return;
               startGesture(ev, el, 'drag', null);
             });
             wrap.addEventListener('touchstart', (ev) => {
-              if (ev.target.classList.contains('resize-handle') || isEditingText()) return;
+              if (ev.target.classList.contains('resize-handle')) return;
               startGesture(ev, el, 'drag', null);
             }, { passive: true });
           }
